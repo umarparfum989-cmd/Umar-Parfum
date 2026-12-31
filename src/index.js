@@ -20,6 +20,7 @@ export default {
 const MIN = 6e4, DAY = 864e5;
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 0/O va 1/I yo'q
 const TAGS = ['erkak', 'ayol', 'otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch', 'bahor', 'yoz', 'kuz', 'qish']; // kim uchun, hidi, fasli
+const KINDS = { sep: ['sepiladigan', 'сепиладиган', 'спрей'], sur: ['surkaladigan', 'суркаладиган', 'масляный'] };
 const RATIOS = ['1/1', '4/3', '3/4'];
 
 class Err extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
@@ -68,7 +69,13 @@ export class Dokon extends DurableObject {
       CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid);`);
     // Ishlab turgan bazaga keyin qo'shilgan ustun
     const cols = this.all('PRAGMA table_info(items)').map(c => c.name);
-    for (const c of ['tags', 'imgs']) if (!cols.includes(c)) this.all(`ALTER TABLE items ADD COLUMN ${c} TEXT NOT NULL DEFAULT '[]'`);
+    for (const [c, d] of [['tags', '[]'], ['imgs', '[]'], ['about', '["","",""]']]) if (!cols.includes(c)) this.all(`ALTER TABLE items ADD COLUMN ${c} TEXT NOT NULL DEFAULT '${d}'`);
+    if (!this.all('PRAGMA table_info(orders)').some(c => c.name === 'kind')) { this.all("ALTER TABLE orders ADD COLUMN kind TEXT NOT NULL DEFAULT ''"); this.all('ALTER TABLE orders ADD COLUMN held INTEGER NOT NULL DEFAULT 0'); }
+    // Turi + hajmi: narxi va qoldig'i (NULL = hisob yuritilmaydi). Avvalgi hajmlar "sepiladigan" bo'lib ko'chadi, vols jadvali zaxira bo'lib qoladi
+    if (!this.one("SELECT 1 FROM sqlite_master WHERE name='vars'")) ctx.storage.transactionSync(() => {
+      this.all('CREATE TABLE vars(item INTEGER NOT NULL, kind TEXT NOT NULL, ml INTEGER NOT NULL, price INTEGER NOT NULL, stock INTEGER, PRIMARY KEY(item, kind, ml))');
+      this.all("INSERT INTO vars SELECT item, 'sep', ml, price, NULL FROM vols");
+    });
   }
   all(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray(); }
   one(q, ...a) { return this.all(q, ...a)[0]; }
@@ -136,9 +143,9 @@ export class Dokon extends DurableObject {
 
   // ---- KATALOG ----
   items() {
-    const vols = {};
-    for (const v of this.all('SELECT * FROM vols ORDER BY ml')) (vols[v.item] ||= {})[v.ml] = v.price;
-    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), ratio: i.ratio, img: i.img, imgs: this.pics(i), vol: vols[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
+    const vols = {}, left = {};
+    for (const v of this.all('SELECT * FROM vars ORDER BY kind, ml')) { const k = v.kind + '-' + v.ml; (vols[v.item] ||= {})[k] = v.price; (left[v.item] ||= {})[k] = v.stock; }
+    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), about: JSON.parse(i.about), ratio: i.ratio, img: i.img, imgs: this.pics(i), vol: vols[i.id] || {}, left: left[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
   }
   pics(i) { const a = JSON.parse(i.imgs); return a.length ? a : i.img ? [i.img] : []; } // img: asosiy (birinchi) rasm
   start(me) {
@@ -159,18 +166,20 @@ export class Dokon extends DurableObject {
 
   // ---- BUYURTMA: narxni faqat server hisoblaydi ----
   order(me, b) {
-    const ml = int(b.ml, 1, 999), qty = int(b.qty, 1, 99);
-    const it = this.one('SELECT i.*, v.price FROM items i JOIN vols v ON v.item=i.id WHERE i.id=? AND v.ml=? AND i.gone=0', int(b.item, 1, 1e9), ml) || bad('gone', 409);
+    const kind = Object.hasOwn(KINDS, b.kind) ? b.kind : bad('bad'), ml = int(b.ml, 1, 999), qty = int(b.qty, 1, 99);
+    const it = this.one('SELECT i.*, v.price, v.stock FROM items i JOIN vars v ON v.item=i.id WHERE i.id=? AND v.kind=? AND v.ml=? AND i.gone=0', int(b.item, 1, 1e9), kind, ml) || bad('gone', 409);
+    if (it.stock !== null && it.stock < qty) bad('noStock', 409);
     const promo = b.promo ? this.promo(b.promo) : null;
     let one = it.pct && Date.now() <= it.till ? cut(it.price, it.pct) : it.price;
     if (promo) one = cut(one, promo.pct);
     if (b.sum !== one * qty) bad('price', 409); // mijoz ko'rgan narx eskirgan
     if (this.one('SELECT COUNT(*) n FROM orders WHERE uid=? AND step=-1 AND off=0', me.id).n >= 5) bad('limit', 429);
-    const o = this.one('INSERT INTO orders(uid,item,name,img,ml,qty,base,one,sum,promo,t) VALUES(?,?,?,?,?,?,?,?,?,?,?) RETURNING *', me.id, it.id, it.name, it.img, ml, qty, it.price, one, one * qty, promo?.code ?? null, Date.now());
+    const o = this.one('INSERT INTO orders(uid,item,name,img,kind,ml,qty,base,one,sum,promo,held,t) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *', me.id, it.id, it.name, it.img, kind, ml, qty, it.price, one, one * qty, promo?.code ?? null, it.stock === null ? 0 : 1, Date.now());
+    if (o.held) this.all('UPDATE vars SET stock=stock-? WHERE item=? AND kind=? AND ml=?', qty, it.id, kind, ml); // buyurtma berilishi bilan band qilinadi
     this.tellAdmins(o, me);
-    return { orders: this.orders(me.id) };
+    return { orders: this.orders(me.id), items: this.items() };
   }
-  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, ml: o.ml, qty: o.qty, was: o.base * o.qty, sum: o.sum, step: o.step, off: !!o.off, code: o.code, t: o.t }; }
+  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, kind: o.kind, ml: o.ml, qty: o.qty, was: o.base * o.qty, sum: o.sum, step: o.step, off: !!o.off, code: o.code, t: o.t }; }
   orders(uid) { return this.all('SELECT * FROM orders WHERE uid=? ORDER BY id DESC LIMIT 30', uid).map(o => this.view(o)); }
   newCode() {
     for (;;) {
@@ -192,7 +201,7 @@ export class Dokon extends DurableObject {
   adminData() {
     return {
       orders: this.adminOrders('ORDER BY (o.off=1 OR o.step=4), o.id DESC LIMIT 100'),
-      promos: this.all('SELECT * FROM promos ORDER BY till DESC'),
+      promos: this.all('SELECT * FROM promos ORDER BY till DESC'), items: this.items(),
     };
   }
   img(id) { return id == null ? null : typeof id === 'string' && this.one('SELECT id FROM imgs WHERE id=?', id)?.id || bad('bad'); }
@@ -209,26 +218,30 @@ export class Dokon extends DurableObject {
       case 'keyingi': { const { id } = this.next(b.n, b.step); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', id)[0] }; }
       case 'bekor': {
         const o = this.one('UPDATE orders SET off=1 WHERE id=? AND off=0 AND step<4 RETURNING *', int(b.n, 1, 1e12)) || bad('moved', 409);
+        if (o.held) this.all('UPDATE vars SET stock=stock+? WHERE item=? AND kind=? AND ml=? AND stock IS NOT NULL', o.qty, o.item, o.kind, o.ml); // omborga qaytadi
         this.tellUser(o, M.off); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', o.id)[0] };
       }
       case 'atir': {
         const lat = str(b.name?.[0], 60) || bad('aName'), name = JSON.stringify([lat, str(b.name[1], 60) || lat, str(b.name[2], 60) || lat]);
+        const ab = [0, 1, 2].map(i => str(b.about?.[i], 1000)), about = JSON.stringify(ab.map(x => x || ab[0]));
         if (!RATIOS.includes(b.ratio)) bad('bad');
         const vol = Array.isArray(b.vol) ? b.vol : [], list = Array.isArray(b.imgs) ? b.imgs : b.img ? [b.img] : [];
         if (list.length > 6) bad('aPics');
         const pics = [...new Set(list.map(x => this.img(x) || bad('bad')))], imgs = JSON.stringify(pics), ph = pics[0] ?? null;
-        if (!vol.length || vol.length > 12) bad('aLast');
-        for (const v of vol) { if (!Array.isArray(v)) bad('bad'); int(v[0], 1, 999, 'aNum2'); int(v[1], 1, 999999, 'aNum2'); }
-        if (new Set(vol.map(v => v[0])).size !== vol.length) bad('aHas');
+        if (!vol.length || vol.length > 24) bad('aLast');
+        for (const v of vol) { if (!Array.isArray(v)) bad('bad'); if (!Object.hasOwn(KINDS, v[0])) bad('bad'); int(v[1], 1, 999, 'aNum2'); int(v[2], 1, 999999, 'aNum2'); for (const n of [v[3], v[4]]) if (n != null) int(n, 0, 99999, 'aNum2'); }
+        if (new Set(vol.map(v => v[0] + v[1])).size !== vol.length) bad('aHas');
         const pct = b.pct ? int(b.pct, 1, 99, 'aPct') : null, till = pct ? int(b.till, 1, 1e14, 'aPct') : null;
         const tags = JSON.stringify(TAGS.filter(x => Array.isArray(b.tags) && b.tags.includes(x)));
         const id = this.ctx.storage.transactionSync(() => {
           let id = b.id;
           const was = id ? this.one('SELECT img,imgs FROM items WHERE id=?', int(id, 1, 1e9)) : null;
-          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=?,imgs=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, int(id, 1, 1e9))) bad('gone', 409); }
-          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags,imgs) VALUES(?,?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags, imgs).id;
-          this.all('DELETE FROM vols WHERE item=?', id);
-          for (const [ml, price] of vol) this.all('INSERT INTO vols VALUES(?,?,?)', id, ml, price);
+          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=?,imgs=?,about=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, about, int(id, 1, 1e9))) bad('gone', 409); }
+          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags,imgs,about) VALUES(?,?,?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, about).id;
+          // Admin yozayotganda sotuv bo'lgan bo'lsa ham qoldiq buzilmaydi: faqat admin o'zgartirgan farq qo'shiladi
+          const cur = new Map(this.all('SELECT * FROM vars WHERE item=?', id).map(v => [v.kind + v.ml, v.stock]));
+          this.all('DELETE FROM vars WHERE item=?', id);
+          for (const [kind, ml, price, to, from] of vol) { const c = cur.get(kind + ml); this.all('INSERT INTO vars VALUES(?,?,?,?,?)', id, kind, ml, price, to == null ? null : from != null && c != null ? Math.max(0, c + to - from) : to); }
           // olib tashlangan rasm boshqa joyda ishlatilmasa, bazadan ham o'chadi
           for (const x of was ? this.pics(was) : []) if (!pics.includes(x) && !this.one("SELECT 1 FROM orders WHERE img=? UNION SELECT 1 FROM ads WHERE img=? UNION SELECT 1 FROM items WHERE img=? OR imgs LIKE '%'||?||'%'", x, x, x, x)) this.all('DELETE FROM imgs WHERE id=?', x);
           return id;
@@ -353,15 +366,16 @@ export class Dokon extends DurableObject {
   }
   adminText(o, u = this.one('SELECT * FROM users WHERE id=?', o.uid)) {
     const st = o.off ? 'Bekor qilindi' : o.step < 0 ? 'To‘lov kutilmoqda' : ['To‘lov qilindi', M.s1[0], M.s2[0], 'Tayyor', 'Topshirildi'][o.step];
-    return `Buyurtma №${o.id}\n${JSON.parse(o.name)[0]}, ${o.ml} ml × ${o.qty}\nJami: ${o.sum} so‘m${o.promo ? `\nPromokod: ${o.promo}` : ''}\nMijoz: ${u.name}${u.uname ? ' @' + u.uname : ''}${o.code ? `\nKod: ${o.code}` : ''}\n\nHolati: ${st}`;
+    return `Buyurtma №${o.id}\n${JSON.parse(o.name)[0]}, ${o.kind ? KINDS[o.kind][0] + ', ' : ''}${o.ml} ml × ${o.qty}\nJami: ${o.sum} so‘m${o.promo ? `\nPromokod: ${o.promo}` : ''}\nMijoz: ${u.name}${u.uname ? ' @' + u.uname : ''}${o.code ? `\nKod: ${o.code}` : ''}\n\nHolati: ${st}`;
   }
   adminKeys(o) { return { reply_markup: { inline_keyboard: o.off || o.step > 3 ? [] : [[{ text: NEXT[o.step + 1], callback_data: `o:${o.id}:${o.step}` }]] } }; }
   tellAdmins(o, me) {
     if (!this.env.BOT_TOKEN) return;
-    for (const id of String(this.env.ADMIN_ID || '').split(',').map(x => x.trim()).filter(Boolean)) this.bg(this.tg('sendMessage', { chat_id: +id, text: '🛍 Yangi! ' + this.adminText(o, me), ...this.adminKeys(o) }));
+    const left = o.held ? `\nOmborda qoldi: ${this.one('SELECT stock FROM vars WHERE item=? AND kind=? AND ml=?', o.item, o.kind, o.ml).stock} dona` : '';
+    for (const id of String(this.env.ADMIN_ID || '').split(',').map(x => x.trim()).filter(Boolean)) this.bg(this.tg('sendMessage', { chat_id: +id, text: '🛍 Yangi! ' + this.adminText(o, me) + left, ...this.adminKeys(o) }));
   }
   tellUser(o, msg, code = '') {
     const l = this.one('SELECT lang FROM users WHERE id=?', o.uid)?.lang || 0;
-    if (this.env.BOT_TOKEN) this.bg(this.tg('sendMessage', { chat_id: o.uid, text: `№${o.id} ${JSON.parse(o.name)[l]}, ${o.ml} ml\n${msg[l].replace('{c}', code)}` }));
+    if (this.env.BOT_TOKEN) this.bg(this.tg('sendMessage', { chat_id: o.uid, text: `№${o.id} ${JSON.parse(o.name)[l]}, ${o.kind ? KINDS[o.kind][l] + ', ' : ''}${o.ml} ml\n${msg[l].replace('{c}', code)}` }));
   }
 }

@@ -21,7 +21,7 @@ const mock = http.createServer((q, r) => {
 }).listen(TG);
 const env = { ...process.env, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', WRANGLER_SEND_METRICS: 'false' };
 for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) delete env[k];
-const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', process.env.BAZA || mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
 let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
 const stop = () => { try { process.kill(-w.pid); } catch {} mock.close(); mock.closeAllConnections(); };
 
@@ -68,8 +68,8 @@ try {
   assert.equal((await a('admin/rasm', Buffer.from('<svg/>'))).err, 'img');
   const img = (await a('admin/rasm', png)).id;
   const r = await fetch(O + '/rasm/' + img); assert.equal(r.headers.get('content-type'), 'image/png'); assert.equal((await r.arrayBuffer()).byteLength, png.length);
-  const till = Date.now() + 864e5, base = { name: ['Ud', '', 'Уд'], ratio: '1/1', img, tags: ['qish', 'shirin', 'yoq', 'qish', 'ayol'], vol: [[3, 250], [12, 800]], pct: 20, till };
-  assert.equal((await a('admin/atir', { ...base, vol: [] })).err, 'aLast'); assert.equal((await a('admin/atir', { ...base, vol: [[3, 1], [3, 2]] })).err, 'aHas'); assert.equal((await a('admin/atir', { ...base, vol: [[3, -5]] })).err, 'aNum2');
+  const till = Date.now() + 864e5, base = { name: ['Ud', '', 'Уд'], ratio: '1/1', img, tags: ['qish', 'shirin', 'yoq', 'qish', 'ayol'], about: ['Sharqona', '', 'Восточный'], vol: [['sep', 3, 250], ['sep', 12, 800], ['sur', 12, 500]], pct: 20, till };
+  assert.equal((await a('admin/atir', { ...base, vol: [] })).err, 'aLast'); assert.equal((await a('admin/atir', { ...base, vol: [['sep', 3, 1], ['sep', 3, 2]] })).err, 'aHas'); assert.equal((await a('admin/atir', { ...base, vol: [['sep', 3, -5]] })).err, 'aNum2');
   const id = (await a('admin/atir', base)).id;
   assert.deepEqual((await g('boshlash')).items[0].tags, ['ayol', 'shirin', 'qish']); // notanish belgi olinmaydi
   // bir necha rasm: birinchisi asosiy, olib tashlangani bazadan o'chadi
@@ -81,7 +81,7 @@ try {
   await a('admin/promo', { code: 'bahor10', pct: 10, till }); await a('admin/promo', { code: 'ESKI', pct: 50, till: Date.now() - 1 });
   assert.equal((await g('promo', { code: 'Bahor10' })).pct, 10); assert.equal((await g('promo', { code: 'ESKI' })).err, 'pOld'); assert.equal((await g('promo', { code: "' OR 1=1" })).err, 'pBad');
   // buyurtma: 800 -> 640 -> 576, 2 dona = 1152
-  const buy = { item: id, ml: 12, qty: 2, promo: 'BAHOR10', sum: 1152 };
+  const buy = { item: id, kind: 'sep', ml: 12, qty: 2, promo: 'BAHOR10', sum: 1152 };
   for (const x of [{ sum: 1 }, { promo: undefined }, { qty: 1 }]) assert.equal((await u('buyurtma', { ...buy, ...x })).err, 'price');
   assert.equal((await u('buyurtma', { ...buy, qty: -1 })).err, 'bad'); assert.equal((await u('buyurtma', { ...buy, ml: 6 })).err, 'gone'); assert.equal((await u('buyurtma', { ...buy, promo: 'ESKI' })).err, 'pOld');
   let o = (await u('buyurtma', buy)).orders[0];
@@ -110,6 +110,15 @@ try {
   await a('admin/tolov', { pays: [{ name: 'MBank', num: '0555 000 000', who: 'Namuna' }], pay: 'Chekni yuboring' });
   assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'namuna_dokon' })).shop.pays.length, 1); // do'konni saqlash to'lovni o'chirmaydi
   assert.equal((await u('boshlash')).shop.pays[0].num, '0555 000 000'); assert.equal((await g('boshlash')).shop.pays, undefined);
+  // ombor: buyurtma band qiladi, bekor bo'lsa qaytadi, admin yozganda sotuv yo'qolmaydi
+  const st1 = async () => (await g('boshlash')).items.find(i => i.id === id).left, put = (to, from) => a('admin/atir', { ...base, id, pct: 0, vol: [['sep', 3, 250], ['sur', 12, 500, to, from]] });
+  assert.deepEqual((await g('boshlash')).items[0].about, ['Sharqona', 'Sharqona', 'Восточный']); assert.equal((await put(-1)).err, 'aNum2');
+  await put(3); assert.deepEqual(await st1(), { 'sep-3': null, 'sur-12': 3 });
+  const b2 = { item: id, kind: 'sur', ml: 12, qty: 2, sum: 1000 }; assert.equal((await a('buyurtma', { ...b2, kind: 'moy' })).err, 'bad'); assert.equal((await a('buyurtma', { ...b2, sum: 1600 })).err, 'price');
+  const got = await Promise.all([1, 2].map(() => a('buyurtma', b2))); assert.deepEqual(got.map(x => x.err).sort(), ['noStock', undefined]); assert.equal((await st1())['sur-12'], 1);
+  await put(10, 3); assert.equal((await st1())['sur-12'], 8); const n2 = (await a('buyurtmalar')).orders[0]; assert.equal(n2.kind, 'sur');
+  const c2 = await Promise.all([1, 2].map(() => a('admin/bekor', { n: n2.n }))); assert.deepEqual(c2.map(x => x.s).sort(), [200, 409]); assert.equal((await st1())['sur-12'], 10);
+  await a('admin/atir', { ...base, id }); await wait(200); assert.ok(sent.some(x => /surkaladigan, 12 ml × 2[^]*Omborda qoldi: 1 dona/.test(x.text)));
   const old = client(); await enter(old, 6); await old('chiqish', {}); assert.equal((await old('boshlash')).me, null);
   let many; for (let i = 0; i < 16; i++) many = await g('promo', { code: 'YOQ' }); assert.equal(many.err, 'many');
   console.log('HAMMASI TO‘G‘RI');

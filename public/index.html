@@ -156,7 +156,7 @@ a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoratio
 .chips button{font-size:14px;padding:0 2px}
 .fbar{display:flex;gap:6px;margin-bottom:12px}.fbar .chips{flex:1;margin:0}
 #fSeas,#aSeas{grid-template-columns:repeat(4,minmax(0,1fr))}
-#fWho,#aWho{grid-template-columns:repeat(2,minmax(0,1fr))}
+#fWho,#aWho,#fKind{grid-template-columns:repeat(2,minmax(0,1fr))}
 #fBtn{position:relative;width:48px;padding:0;display:grid;place-items:center;flex:none}
 #fNum{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#c4232f;border:1.500px solid #fff;font-size:14px;line-height:19px}
 #fBox{margin:0 0 12px}
@@ -169,6 +169,17 @@ a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoratio
 .menu i{position:relative}.menu i b{position:absolute;left:14px;top:-5px}
 #aCodeForm button{flex:none;padding:0 16px}#aCode{letter-spacing:3px;font-weight:800;text-transform:uppercase}#aCode::placeholder{opacity:.45}
 .track li button{width:100%;min-height:52px;font-size:16px;line-height:1.2}
+.kind{display:flex;align-items:center;gap:7px;margin:0 0 5px;font-size:14px;font-weight:700}.vol+.kind{margin-top:8px}#oVol .kind{margin-top:6px}
+.vol button:disabled,.price .out{text-decoration:line-through}.price .out{text-decoration:none;font-weight:800;color:#b01e29}
+.price .left{display:block;margin:2px 0 0}
+.about{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:500;font-size:14px;line-height:1.35;text-align:left;display:grid;align-items:center}
+.about span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}.about[aria-expanded=true] span{display:block}
+summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}summary::before{content:"+";font-size:20px;width:24px}[open]>summary::before{content:"−"}
+.kbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vhead{font-size:14px;line-height:1.2;margin-top:8px;align-items:flex-end}.vhead span{flex:1}.vhead i{width:44px;flex:none}.vrow input{flex:1;padding:0 8px;text-align:center}.vrow button{flex:none}
+.kind i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:var(--btn)}.kind .ic{width:20px;height:20px}
+h2.kind{font-size:17px}
+#fKind{margin:-4px 0 12px}#fKind button{display:flex;align-items:center;justify-content:center;gap:8px}
 #getHelp{white-space:pre-line;margin-top:12px}
 #tgBox{padding:24px 16px;gap:12px}
 #tgNum{font-size:52px;line-height:1;font-weight:800}
@@ -216,6 +227,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <div class="dots" id="dots"></div>
     <hr>
     <div class="fbar" id="fbar" hidden><button id="fBtn" data-al="filter" aria-expanded="false" aria-controls="fBox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7l16 .01M7 12l10 .01M10 17l4 .01"/></svg><b id="fNum" hidden></b></button><div class="chips" id="fSeas"></div></div>
+    <div class="chips" id="fKind" hidden></div>
     <div class="box" id="fBox" hidden><h2 data-t="who"></h2><div class="chips" id="fWho"></div><h2 class="gap" data-t="scent"></h2><div class="chips" id="fScent"></div><button class="wide" id="fClear" data-t="clear"></button></div>
     <div class="cols" id="cols"></div>
     <p id="none" class="box empty" hidden></p>
@@ -233,12 +245,14 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <div>
           <h2 id="oName"></h2>
           <p class="s" data-t="pickVol"></p>
-          <div class="vol" id="oVol" style="margin-top:4px"></div>
+          <div id="oVol"></div>
           <div class="row qty">
             <button id="minus" data-al="less">−</button><b id="oQty" aria-live="polite"></b><button id="plus" data-al="more">+</button>
           </div>
+          <p class="s" id="oLeft"></p>
         </div>
       </div>
+      <div class="box" id="oAbout" hidden><h2 data-t="about"></h2><p class="pre s"></p></div>
       <div class="box" id="calc"></div>
       <form class="box" id="promoForm">
         <h2 data-t="promo"></h2>
@@ -297,8 +311,13 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
       <div data-p="admin-atirlar"><button class="main" id="aNewItem" style="margin-top:12px" data-t="newItem"></button><div id="aItems"></div></div>
       <form class="box" id="aForm" data-p="admin-atir">
         <label for="aN0" data-t="nLat"></label><input id="aN0" maxlength="60">
-        <label for="aN1" data-t="nKir"></label><input id="aN1" maxlength="60">
-        <label for="aN2" data-t="nRu"></label><input id="aN2" maxlength="60">
+        <label for="aD0" data-t="about"></label><textarea id="aD0" rows="4" maxlength="1000" data-ph="aboutPh"></textarea>
+        <details><summary data-t="otherL"></summary>
+          <label for="aN1" data-t="nKir"></label><input id="aN1" maxlength="60">
+          <label for="aD1" data-t="aboutK"></label><textarea id="aD1" rows="3" maxlength="1000"></textarea>
+          <label for="aN2" data-t="nRu"></label><input id="aN2" maxlength="60">
+          <label for="aD2" data-t="aboutR"></label><textarea id="aD2" rows="3" maxlength="1000"></textarea>
+        </details>
         <h2 class="gap" data-t="who"></h2><small data-t="whoHint"></small><div class="chips" id="aWho"></div>
         <h2 class="gap" data-t="scent"></h2><div class="chips" id="aScent"></div>
         <h2 class="gap" data-t="season"></h2><small data-t="seasonHint"></small><div class="chips" id="aSeas"></div>
@@ -308,8 +327,11 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <div id="aPics"></div>
         <input id="aFile" type="file" accept="image/*" multiple>
         <h2 class="gap" data-t="volPrices"></h2>
-        <div id="aRows"></div>
-        <button type="button" id="aMore" class="wide" data-t="newVol"></button>
+        <small data-t="volHint"></small>
+        <div id="aRows">
+          <div class="kbox"><h2 class="kind"><i data-k="sep"></i><span data-t="sep"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sep"></div><button type="button" class="wide" data-more="sep" data-t="newVol"></button></div>
+          <div class="kbox"><h2 class="kind"><i data-k="sur"></i><span data-t="sur"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sur"></div><button type="button" class="wide" data-more="sur" data-t="newVol"></button></div>
+        </div>
         <h2 class="gap" data-t="offT"></h2>
         <small data-t="offHint"></small>
         <div class="row two"><div><label for="aPct" data-t="pct"></label><input id="aPct" inputmode="numeric"></div><div><label for="aTill" data-t="tillL"></label><input id="aTill" type="date"></div></div>
@@ -393,8 +415,8 @@ const T = {
   contactT: ['Aloqa', 'Алоқа', 'Связь'], 
   owner: ['Do‘kon egasi uchun', 'Дўкон эгаси учун', 'Для владельца'], admin: ['Admin panel', 'Админ панел', 'Админ-панель'],
   back: ['Orqaga', 'Орқага', 'Назад'], perfume: ['Atir', 'Атир', 'Аромат'],
-  volPrices: ['Har hajmning o‘z narxi (so‘m)', 'Ҳар ҳажмнинг ўз нархи (сўм)', 'Своя цена для каждого объёма (сом)'],
-  newVol: ['Yangi hajm qo‘shish', 'Янги ҳажм қўшиш', 'Добавить объём'], volMl: ['Hajm, ml', 'Ҳажм, мл', 'Объём, мл'], priceSom: ['Narx, so‘m', 'Нарх, сўм', 'Цена, сом'],
+  volPrices: ['Turi, narxi va ombor', 'Тури, нархи ва омбор', 'Вид, цена и склад'],
+  newVol: ['Yangi hajm qo‘shish', 'Янги ҳажм қўшиш', 'Добавить объём'], volMl: ['Hajm, ml', 'Ҳажм, мл', 'Объём, мл'], priceSom: ['Narx, so‘m', 'Нарх, сўм', 'Цена, сом'], leftL: ['Ombor, dona', 'Омбор, дона', 'Склад, шт.'],
   add: ['Qo‘shish', 'Қўшиш', 'Добавить'], del: ['O‘chirish', 'Ўчириш', 'Удалить'],
   aNum2: ['Hajm va narxni raqam bilan yozing', 'Ҳажм ва нархни рақам билан ёзинг', 'Введите объём и цену цифрами'],
   aLast: ['Kamida bitta hajm qolishi kerak', 'Камида битта ҳажм қолиши керак', 'Должен остаться хотя бы один объём'],
@@ -435,6 +457,12 @@ const T = {
   moved: ['Holat allaqachon o‘zgargan', 'Ҳолат аллақачон ўзгарган', 'Статус уже изменён'], noAdmin: ['Bu bo‘lim faqat do‘kon egasi uchun', 'Бу бўлим фақат дўкон эгаси учун', 'Раздел только для владельца'],
   saved: ['Saqlandi', 'Сақланди', 'Сохранено'], gonned: ['O‘chirildi', 'Ўчирилди', 'Удалено'], save: ['Saqlash', 'Сақлаш', 'Сохранить'], newItem: ['+ Yangi atir', '+ Янги атир', '+ Новый аромат'],
   nLat: ['Nomi (lotin)', 'Номи (лотин)', 'Название (латиница)'], nKir: ['Nomi (kirill), ixtiyoriy', 'Номи (кирилл), ихтиёрий', 'Название (кириллица), не обязательно'], nRu: ['Nomi (ruscha), ixtiyoriy', 'Номи (русча), ихтиёрий', 'Название (русское), не обязательно'],
+  sep: ['Sepiladigan', 'Сепиладиган', 'Спрей'], sur: ['Surkaladigan', 'Суркаладиган', 'Масляный'],
+  about: ['Atir haqida ma’lumot', 'Атир ҳақида маълумот', 'Описание аромата'], aboutK: ['Ma’lumot (kirill)', 'Маълумот (кирилл)', 'Описание (кириллица)'], aboutR: ['Ma’lumot (ruscha)', 'Маълумот (русча)', 'Описание (на русском)'],
+  aboutPh: ['Masalan: hidi qanday, qancha vaqt turadi, kimga mos', 'Масалан: ҳиди қандай, қанча вақт туради, кимга мос', 'Например: какой аромат, стойкость, кому подходит'],
+  otherL: ['Kirill va ruscha matni, ixtiyoriy', 'Кирилл ва русча матни, ихтиёрий', 'Тексты на других языках, не обязательно'],
+  volHint: ['Narxi yozilmagan qator saqlanmaydi. Ombor bo‘sh qolsa, cheklov bo‘lmaydi. 0 yozilsa, “Tugagan” deb chiqadi.', 'Нархи ёзилмаган қатор сақланмайди. Омбор бўш қолса, чеклов бўлмайди. 0 ёзилса, “Тугаган” деб чиқади.', 'Строка без цены не сохранится. Пустой склад – без ограничений. 0 – «Нет в наличии».'],
+  left: ['Omborda: {0} dona', 'Омборда: {0} дона', 'В наличии: {0} шт.'], sold: ['Tugagan', 'Тугаган', 'Нет в наличии'], noStock: ['Omborda buncha qolmagan', 'Омборда бунча қолмаган', 'Столько нет в наличии'],
   photos: ['Rasmlar, 6 tagacha. Birinchisi asosiy bo‘ladi', 'Расмлар, 6 тагача. Биринчиси асосий бўлади', 'Фото, до 6. Первое будет главным'], first: ['Asosiy', 'Асосий', 'Главное'], toFirst: ['Asosiy qilish', 'Асосий қилиш', 'Сделать главным'],
   cropT: ['Rasmni kesish', 'Расмни кесиш', 'Обрезка фото'], cropHint: ['Barmoq bilan suring, ikki barmoq bilan kattalashtiring', 'Бармоқ билан суринг, икки бармоқ билан катталаштиринг', 'Двигайте пальцем, увеличивайте двумя'], zoom: ['Kattalashtirish', 'Катталаштириш', 'Масштаб'], done: ['Tayyor', 'Тайёр', 'Готово'], aPics: ['Ko‘pi bilan 6 ta rasm qo‘ysa bo‘ladi', 'Кўпи билан 6 та расм қўйса бўлади', 'Можно не больше 6 фото'],
   photo: ['Rasm', 'Расм', 'Фото'], ratio: ['Rasm shakli', 'Расм шакли', 'Формат фото'],
@@ -475,12 +503,18 @@ const api = async (path, body, raw) => {
 const fail = e => { if (!e?.err) console.error(e); toast(t(e?.err || 'server')); };
 // Javob kelguncha tugmani qulflaydi: ikki marta bosilib ketmaydi
 const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { await f(); } catch (e) { fail(e); } finally { b.disabled = false; } };
+// Kalit: turi-hajmi, masalan "sep-5". left: qoldiq (null = cheklanmagan)
+const kindOf = v => v.split('-')[0], mlOf = v => v.split('-')[1];
+const firstV = (it, kind) => { const k = Object.keys(it.vol).filter(v => !kind || kindOf(v) === kind); return k.find(v => it.left[v] !== 0) ?? k[0]; };
+let raw = '';
+const setItems = list => {
+  raw = JSON.stringify(list); const picks = Object.fromEntries(items.map(i => [i.id, i.pick])); items = list;
+  items.forEach(i => { const p = picks[i.id]; i.pick = p in i.vol && i.left[p] !== 0 ? p : firstV(i); });
+  if (sel) { sel.it = items.find(i => i.id === sel.it.id); if (!sel.it) sel = null; }
+};
 const reload = async () => {
   const d = await api('boshlash');
-  const picks = Object.fromEntries(items.map(i => [i.id, i.pick]));
-  skew = d.now - Date.now(); items = d.items; ads = d.ads; shop = d.shop; me = d.me; admin = d.admin; takeOrders(d.orders); ready = true;
-  items.forEach(i => i.pick = picks[i.id] in i.vol ? picks[i.id] : Object.keys(i.vol)[0]);
-  if (sel) { sel.it = items.find(i => i.id === sel.it.id); if (!sel.it) sel = null; }
+  skew = d.now - Date.now(); setItems(d.items); ads = d.ads; shop = d.shop; me = d.me; admin = d.admin; takeOrders(d.orders); ready = true;
 };
 
 const shapes = [
@@ -511,38 +545,43 @@ let toastT;
 const toast = x => { $('toast').textContent = x; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3500); };
 
 // KATALOG
-const WHO = ['erkak', 'ayol'], SCENT = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch'], SEASON = ['bahor', 'yoz', 'kuz', 'qish'];
-const chips = (box, keys, on) => $(box).innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k) ? 'on' : ''}">${t(k)}</button>`).join('');
+const WHO = ['erkak', 'ayol'], KIND = ['sep', 'sur'], SCENT = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch'], SEASON = ['bahor', 'yoz', 'kuz', 'qish'];
+const KIC = {
+  sep: '<path d="M7 11h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.500 11V8h5v3M9 8V5h4v3"/><path d="M16.500 5.500h.01M19.500 3.500h.01M19.500 7.500h.01M22 5.500h.01" stroke-width="2.400"/>',
+  sur: '<path d="M8 10h8v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM8.500 10V8h7v2"/><circle cx="12" cy="5" r="3"/><path d="M12 13.500c1.300 1.600 1.800 2.300 1.800 3.200a1.800 1.800 0 0 1-3.600 0c0-.9.5-1.600 1.800-3.200z"/>' };
+const kic = k => KIC[k] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${KIC[k]}</svg>` : '';
+const chips = (box, keys, on) => $(box).innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k) ? 'on' : ''}">${kic(k)}${t(k)}</button>`).join('');
 const toggle = (e, on) => { const b = e.target.closest('[data-k]'); if (!b) return false; const k = b.dataset.k, x = !on.has(k); x ? on.add(k) : on.delete(k); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); return true; };
 const want = new Set();
 // Bir guruhdan bittasi mos kelsa yetadi (Kuz yoki Qish), guruhlar birga mos kelishi kerak (Shirin va Qish)
-const fits = it => [WHO, SCENT, SEASON].every(g => { const w = g.filter(k => want.has(k)); return !w.length || w.some(k => it.tags.includes(k)); });
-const drawFilter = () => { chips('fSeas', SEASON, want); chips('fWho', WHO, want); chips('fScent', SCENT, want); countFilter(); };
-const countFilter = () => { const n = [...WHO, ...SCENT].filter(k => want.has(k)).length; $('fNum').hidden = !n; $('fNum').textContent = n; $('fClear').hidden = !want.size; $('fbar').hidden = !items.length; };
-$('fSeas').onclick = $('fWho').onclick = $('fScent').onclick = e => { if (toggle(e, want)) { countFilter(); drawCards(); } };
+const fits = it => [WHO, KIND, SCENT, SEASON].every(g => { const w = g.filter(k => want.has(k)); return !w.length || w.some(k => g === KIND ? firstV(it, k) : it.tags.includes(k)); });
+const drawFilter = () => { chips('fSeas', SEASON, want); chips('fWho', WHO, want); chips('fKind', KIND, want); chips('fScent', SCENT, want); countFilter(); };
+const countFilter = () => { const n = [...WHO, ...SCENT].filter(k => want.has(k)).length; $('fNum').hidden = !n; $('fNum').textContent = n; $('fClear').hidden = !want.size; $('fbar').hidden = $('fKind').hidden = !items.length; };
+$('fSeas').onclick = $('fWho').onclick = $('fKind').onclick = $('fScent').onclick = e => { if (toggle(e, want)) { const k = KIND.filter(x => want.has(x)); if (k.length === 1) items.forEach(i => { if (kindOf(i.pick) !== k[0]) i.pick = firstV(i, k[0]) ?? i.pick; }); countFilter(); drawCards(); } };
 $('fClear').onclick = () => { want.clear(); drawFilter(); drawCards(); };
 $('fBtn').onclick = () => { const o = $('fBox').hidden; $('fBox').hidden = !o; $('fBtn').setAttribute('aria-expanded', o); };
 const priceHtml = it => {
   const p = it.vol[it.pick];
-  return live(it)
+  return (live(it)
     ? `<s>${som(p)}</s><span class="pct">−${it.off.pct}%</span><b>${som(now(it, it.pick))}</b><span>${until(it.off.to)}</span>`
-    : `<b>${som(p)}</b>`;
+    : `<b>${som(p)}</b>`) + leftHtml(it.left[it.pick]);
 };
-const volHtml = (it, on) => Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}">${ml(v)}</button>`).join('');
+const leftHtml = n => n == null ? '' : n ? `<span class="left">${t('left', n)}</span>` : `<span class="left out">${t('sold')}</span>`;
+const volHtml = (it, on) => KIND.map(k => [k, Object.keys(it.vol).filter(v => kindOf(v) === k)]).filter(([, a]) => a.length).map(([k, a]) => `<p class="kind"><i>${kic(k)}</i>${t(k)}</p><div class="vol">${a.map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}"${it.left[v] === 0 ? ' disabled' : ''}>${ml(mlOf(v))}</button>`).join('')}</div>`).join('');
 const cardHtml = it => `<article class="card" data-i="${it.id}">
   <div class="img" style="aspect-ratio:${it.ratio}">${gal(it)}</div>
   <h2>${esc(it.name[L])}</h2>${it.tags.length ? `
   <p class="tags">${it.tags.map(k => t(k)).join(' · ')}</p>` : ''}
-  <div class="vol">${volHtml(it, it.pick)}</div>
+  ${it.about[L] ? `<button class="about" data-more aria-expanded="false"><span>${esc(it.about[L])}</span></button>` : ''}<div>${volHtml(it, it.pick)}</div>
   <div class="price">${priceHtml(it)}</div>
-  <button class="main" data-buy>${t('buy')}</button></article>`;
+  <button class="main" data-buy${it.left[it.pick] === 0 ? ' disabled' : ''}>${t(it.left[it.pick] === 0 ? 'sold' : 'buy')}</button></article>`;
 const drawCards = () => {
   const q = norm($('q').value.trim()), html = ['', ''], h = [0, 0];
   items.forEach(it => {
     if (!fits(it) || !it.name.some(n => norm(n).includes(q))) return;
     const c = h[1] < h[0] ? 1 : 0, [w, x] = it.ratio.split('/');
     html[c] += cardHtml(it);
-    h[c] += x / w * 150 + (live(it) ? 255 : 208) + Math.ceil(it.tags.length / 3) * 20; // taxminiy balandlik: qisqa ustunga qo'yiladi
+    h[c] += x / w * 150 + (live(it) ? 255 : 208) + (firstV(it, 'sep') && firstV(it, 'sur') ? 115 : 34) + (it.about[L] ? 52 : 0) + (it.left[it.pick] == null ? 0 : 22) + Math.ceil(it.tags.length / 3) * 20; // taxminiy balandlik: qisqa ustunga qo'yiladi
   });
   $('cols').innerHTML = html.map(x => `<div>${x}</div>`).join('');
   $('none').hidden = !!html[0];
@@ -552,6 +591,7 @@ $('q').oninput = drawCards;
 $('cols').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const card = b.closest('.card'), it = items.find(i => i.id === +card.dataset.i);
+  if ('more' in b.dataset) return b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true');
   if (b.dataset.v) {
     it.pick = b.dataset.v;
     card.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -588,12 +628,15 @@ const drawOrder = () => {
   $('noItem').hidden = !!sel; $('order').hidden = !sel;
   if (!sel) return;
   if (!(sel.v in sel.it.vol)) sel.v = sel.it.pick;
-  const { it, v } = sel, base = it.vol[v];
+  const { it, v } = sel, base = it.vol[v], left = it.left[v], top = left ?? 99;
+  qty = Math.max(1, Math.min(qty, top, 99));
+  $('oLeft').innerHTML = leftHtml(left); $('plus').disabled = qty >= Math.min(top, 99); $('send').disabled = left === 0;
+  $('oAbout').hidden = !it.about[L]; $('oAbout').lastElementChild.textContent = it.about[L];
   const g = gal(it); if ($('oImg').seen !== g) $('oImg').innerHTML = $('oImg').seen = g; // miqdor bosilganda rasm boshiga qaytmaydi
   $('oName').textContent = it.name[L];
   $('oVol').innerHTML = volHtml(it, v);
   $('oQty').textContent = qty; $('minus').disabled = qty < 2;
-  $('calc').innerHTML = line(t('base', ml(v)), som(base))
+  $('calc').innerHTML = line(t('base', t(kindOf(v)) + ', ' + ml(mlOf(v))), som(base))
     + line(t('disc'), live(it) ? less(it.off.pct) + som(now(it, v)) : t('noDisc'))
     + line(t('after'), promo ? less(promo.pct) + som(price1()) : t('noPromo'))
     + line(t('total', qty), less(offPct(base, price1())) + som(price1() * qty));
@@ -601,10 +644,10 @@ const drawOrder = () => {
 $('oVol').onclick = e => {
   const v = e.target.dataset.v; if (!v) return;
   sel.v = sel.it.pick = v; drawOrder(); drawCards();
-  $('oVol').querySelector('.on').focus();
+  $('oVol').querySelector('.on')?.focus();
 };
 $('minus').onclick = () => { if (qty > 1) qty--; drawOrder(); };
-$('plus').onclick = () => { if (qty < 99) qty++; drawOrder(); };
+$('plus').onclick = () => { qty++; drawOrder(); };
 $('promoForm').onsubmit = e => {
   e.preventDefault();
   const code = $('promo').value.trim();
@@ -620,13 +663,14 @@ $('send').onclick = e => {
   if (!me) { back = true; go('profil'); return toast(t('needLogin')); }
   busy(e.currentTarget, async () => {
     try {
-      takeOrders((await api('buyurtma', { item: sel.it.id, ml: +sel.v, qty, promo: promo?.code, sum: price1() * qty })).orders);
+      const d = await api('buyurtma', { item: sel.it.id, kind: kindOf(sel.v), ml: +mlOf(sel.v), qty, promo: promo?.code, sum: price1() * qty });
+      takeOrders(d.orders); setItems(d.items); drawCards();
       sel = promo = promoSay = null; $('promo').value = '';
       drawOrder(); drawOrders(); scrolls.profil = 0; go('profil'); toast(t('placed'));
     } catch (x) {
       if (x.err === 'pOld' || x.err === 'pBad') { promo = null; promoSay = [x.err]; }
       if (x.err === 'login') me = null;
-      if (['price', 'gone', 'pOld', 'pBad'].includes(x.err)) await reload();
+      if (['price', 'gone', 'noStock', 'pOld', 'pBad'].includes(x.err)) await reload();
       drawAll(); throw x;
     }
   });
@@ -641,7 +685,7 @@ const trackHtml = (o, tap) => `<div class="track"><svg viewBox="0 0 112 ${ny(3) 
   <path class="r0" d="M${X[0]} ${ny(0)}${road}"/><path class="r1" data-n="${o.n}" pathLength="3" stroke-dasharray="3 9" stroke-dashoffset="${3 - fill(o.shown ?? -1)}" style="opacity:${o.step < 0 ? 0 : 1}" d="M${X[0]} ${ny(0)}${road}"/>
   ${[0, 1, 2, 3].map(i => `<g class="${i < o.step || o.step === 3 ? 'done' : i === o.step ? 'cur' : ''}" transform="translate(${X[i % 2]} ${ny(i)})"><circle class="halo" r="19"/><circle class="node" r="15"/>${i < o.step || o.step === 3 ? '<path d="M-6 0l4 5 8-9"/>' : `<text y="5">${i + 1}</text>`}</g>`).join('')}</svg>
   <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${tap && i === o.step + 1 ? `<button data-next="${o.n}" data-step="${o.step}">${t('st' + i)}</button>` : t('st' + i)}</li>`).join('')}</ol></div>`;
-const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${ml(o.ml)} × ${o.qty} = ${o.sum < o.was ? `<s>${som(o.was)}</s> ` : ''}<b>${som(o.sum)}</b> ${less(offPct(o.was, o.sum))}</p>`;
+const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${o.kind ? t(o.kind) + ', ' : ''}${ml(o.ml)} × ${o.qty} = ${o.sum < o.was ? `<s>${som(o.was)}</s> ` : ''}<b>${som(o.sum)}</b> ${less(offPct(o.was, o.sum))}</p>`;
 const stText = o => o.off ? t('offd') : o.step < 0 ? t('waitPay') : t('st' + o.step);
 const contacts = () => [
   shop.phone && `<a href="tel:${esc(shop.phone.replace(/[^\d+]/g, ''))}">${esc(shop.phone)}</a>`,
@@ -746,35 +790,40 @@ $('aCodeForm').onsubmit = e => { e.preventDefault(); findCode(); };
 $('aCode').oninput = () => { if ($('aCode').value.replace(/[^a-z0-9]/gi, '').length === 6) findCode(); }; // qo'yilishi bilan o'zi topadi
 let seen = null; // yangi buyurtma kelsa, admin qaysi sahifada bo'lsa ham bilib turadi
 const takeAdmin = d => {
-  aData = d; const o = d.order || found && d.orders.find(x => x.n === found.n);
+  aData = d;
+  if (d.items && JSON.stringify(d.items) !== raw) { setItems(d.items); drawCards(); drawItems(); if (view === 'buyurtma') drawOrder(); }
+  const o = d.order || found && d.orders.find(x => x.n === found.n);
   if (o && found?.n === o.n && (o.step !== found.step || o.off !== found.off)) setFound(o);
   const fresh = d.orders.filter(x => !x.off && x.step < 0), top = Math.max(0, ...d.orders.map(x => x.n));
   if (seen !== null && fresh.some(x => x.n > seen)) toast(t('newOrd'));
   seen = Math.max(seen ?? 0, top);
   for (const k of ['aNew', 'aNew2']) { $(k).hidden = !fresh.length; $(k).textContent = fresh.length; }
 };
-const drawAOrders = () => { $('aOrders').innerHTML = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
+const drawAOrders = () => { const h = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
   <p class="s">${esc(o.who)}${o.uname ? ` · <a href="https://t.me/${esc(o.uname)}" target="_blank" rel="noopener">@${esc(o.uname)}</a>` : ''}${o.promo ? ' · ' + esc(o.promo) : ''}</p>
   <p class="s">${t('status')}: <b>${stText(o)}</b>${o.code ? ` · ${t('code')}: <b>${esc(o.code)}</b>` : ''}</p>
-  ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}">${t('do' + (o.step + 1))}</button><button data-off="${o.n}">${t('cancel')}</button></div>`}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`; };
+  ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}">${t('do' + (o.step + 1))}</button><button data-off="${o.n}">${t('cancel')}</button></div>`}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`; if ($('aOrders').seen !== h) $('aOrders').innerHTML = $('aOrders').seen = h; }; // o'zgarmasa qayta chizilmaydi: "Rostdanmi?" holati yo'qolmaydi
 const drawPromos = () => $('aPromos').innerHTML = aData.promos.map(p => `<div class="row arow"><span><b>${esc(p.code)}</b> −${p.pct}%<br><small>${clock() > p.till ? t('pOld') : until(p.till)}</small></span><button data-del="${esc(p.code)}">${t('del')}</button></div>`).join('');
 const drawAAds = () => $('aAds').innerHTML = ads.map(a => `<div class="row arow"><div class="img thumb">${pic(a.img, t('ad'))}</div><button data-del="${a.id}">${t('del')}</button></div>`).join('');
 const drawAShop = () => { $('aPhone').value = shop.phone || ''; $('aTg').value = shop.tg || ''; };
 const payRow = (p = {}) => `<div class="prow"><div class="row"><input data-f="name" maxlength="40" value="${esc(p.name)}" placeholder="${t('payName')}" aria-label="${t('payName')}"><button type="button" aria-label="${t('del')}">✕</button></div><input data-f="num" maxlength="40" value="${esc(p.num)}" placeholder="${t('payNum')}" aria-label="${t('payNum')}"><input data-f="who" maxlength="60" value="${esc(p.who)}" placeholder="${t('payWho')}" aria-label="${t('payWho')}"></div>`;
 const drawAPay = () => { $('aPays').innerHTML = (shop.pays?.length ? shop.pays : [{}]).map(payRow).join(''); $('aPay').value = shop.pay || ''; };
-const rowHtml = (v, p) => `<div class="row arow vrow"><input inputmode="numeric" value="${v}" placeholder="${t('volMl')}" aria-label="${t('volMl')}"><input inputmode="numeric" value="${p}" placeholder="${t('priceSom')}" aria-label="${t('priceSom')}"><button type="button" aria-label="${t('del')}">✕</button></div>`;
+document.querySelectorAll('.kbox [data-k]').forEach(i => i.innerHTML = kic(i.dataset.k));
+const rowsOf = k => document.querySelector(`[data-rows=${k}]`);
+const rowHtml = (v = '', p = '', left = null) => `<div class="row arow vrow">${[['volMl', v], ['priceSom', p], ['leftL', left ?? '']].map(([k, x], i) => `<input inputmode="numeric" value="${x}" aria-label="${t(k)}"${i > 1 ? ` data-was="${x}"` : ''}>`).join('')}<button type="button" aria-label="${t('del')}">✕</button></div>`;
 const ICON = d => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const drawAPics = () => $('aPics').innerHTML = aPics.map((p, i) => `<div data-i="${i}"><div class="img" style="aspect-ratio:${$('aRatio').value}"><img src="${p.url || '/rasm/' + esc(p.id)}" alt="${t('photo')} ${i + 1}">${i ? '' : `<b>${t('first')}</b>`}</div>
   <div class="row"><button type="button" data-a="kes" aria-label="${t('cropT')}">${ICON('M6 2v16h16M2 6h16v16')}</button>${i ? `<button type="button" data-a="bosh" aria-label="${t('toFirst')}">${ICON('M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.300-6.200L3 9.500l6.300-.7z')}</button>` : ''}<button type="button" data-a="och" aria-label="${t('del')}">✕</button></div></div>`).join('');
 const drawItem = () => {
   const it = aIt();
   [0, 1, 2].forEach(i => $('aN' + i).value = it ? i && it.name[i] === it.name[0] ? '' : it.name[i] : '');
+  [0, 1, 2].forEach(i => $('aD' + i).value = it ? i && it.about[i] === it.about[0] ? '' : it.about[i] : '');
   aTags = new Set(it?.tags); chips('aWho', WHO, aTags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
   $('aRatio').value = it?.ratio || '1/1'; aPics = (it?.imgs || []).map(id => ({ id })); $('aFile').value = ''; drawAPics();
-  $('aRows').innerHTML = it ? Object.entries(it.vol).map(([v, p]) => rowHtml(v, p)).join('') : [3, 6, 12].map(v => rowHtml(v, '')).join('');
+  for (const k of KIND) rowsOf(k).innerHTML = it ? Object.keys(it.vol).filter(v => kindOf(v) === k).map(v => rowHtml(mlOf(v), it.vol[v], it.left[v])).join('') : { sep: [5, 10, 15], sur: [3, 6, 12] }[k].map(v => rowHtml(v)).join('');
   $('aPct').value = it?.off?.pct || ''; $('aTill').value = dayOf(it?.off?.to); $('aDel').hidden = !it;
 };
-const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${ml(v)} – ${som(p)}`).join('<br>')}</small><br><small>${live(i) ? `−${i.off.pct}%, ${until(i.off.to)}` : t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
+const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${t(kindOf(v))}, ${ml(mlOf(v))} – ${som(p)}${i.left[v] == null ? '' : ` · <b>${i.left[v] ? t('left', i.left[v]) : t('sold')}</b>`}`).join('<br>')}</small><br><small>${live(i) ? `−${i.off.pct}%, ${until(i.off.to)}` : t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
 const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAPay(); drawItems(); drawItem(); drawFound(); };
 const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT' };
 const openAdmin = async () => {
@@ -807,9 +856,13 @@ $('aOrders').onclick = $('aFound').onclick = e => {
   else twice(b, run(() => adm('bekor', { n: +b.dataset.off })));
 };
 $('aRatio').onchange = drawAPics;
-$('aRows').onclick = e => { if (e.target.matches('button')) e.target.closest('.vrow').remove(); };
+$('aRows').onclick = e => {
+  const b = e.target.closest('button'), k = b?.dataset.more; if (!b) return;
+  if (!k) return b.closest('.vrow').remove();
+  rowsOf(k).insertAdjacentHTML('beforeend', rowHtml()); rowsOf(k).lastElementChild.querySelector('input').focus();
+};
 $('aWho').onclick = $('aScent').onclick = $('aSeas').onclick = e => toggle(e, aTags);
-$('aMore').onclick = () => { $('aRows').insertAdjacentHTML('beforeend', rowHtml('', '')); $('aRows').lastElementChild.querySelector('input').focus(); };
+
 const send = async blob => (await api('admin/rasm', blob, true)).id;
 // RASMNI KESISH: ramka qimirlamaydi, rasm suriladi. Eng kichik holatda rasm butun ko'rinadi, bo'sh joyi oq bo'ladi
 const crop = async (file, ratio, max, extra = '') => {
@@ -861,15 +914,16 @@ $('aPics').onclick = e => {
   if (b.dataset.a === 'kes') return busy(b, async () => { const n = await crop(p.blob || await (await fetch('/rasm/' + p.id)).blob(), ratioOf(), 900); if (n) addPic(n, i); });
   drawAPics();
 };
-const changed = d => { d.items.forEach(i => i.pick = Object.keys(i.vol)[0]); items = d.items; if (sel) sel.it = items.find(i => i.id === sel.it.id); if (!sel?.it) sel = null; countFilter(); drawCards(); drawOrder(); };
+const changed = d => { setItems(d.items); countFilter(); drawCards(); drawOrder(); };
 $('aForm').onsubmit = e => {
   e.preventDefault();
   busy($('aSave'), async () => {
-    const vol = [...$('aRows').children].map(r => [...r.querySelectorAll('input')].map(i => i.value)).filter(([v, p]) => v.trim() && p.trim() || p.trim()).map(r => r.map(num));
+    const vol = KIND.flatMap(k => [...rowsOf(k).children].map(r => { const f = r.querySelectorAll('input'); return [k, ...[...f].map(i => i.value.trim()), f[2].dataset.was]; }))
+      .filter(([, , p, n]) => p || n).map(([k, v, p, n, was]) => { if (n && !/^\d+$/.test(n)) throw { err: 'aNum2' }; return [k, num(v), num(p), n ? +n : null, was ? +was : null]; });
     const pct = $('aPct').value.trim();
     if (pct && !num(pct)) throw { err: 'aPct' };
     for (const p of aPics) p.id ||= await send(p.blob);
-    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, imgs: aPics.map(p => p.id), tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
+    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), about: [0, 1, 2].map(i => $('aD' + i).value), ratio: $('aRatio').value, imgs: aPics.map(p => p.id), tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
     changed(d); go('admin-atirlar'); toast(t('saved'));
   });
 };
