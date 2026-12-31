@@ -156,6 +156,7 @@ a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoratio
 .chips button{font-size:14px;padding:0 2px}
 .fbar{display:flex;gap:6px;margin-bottom:12px}.fbar .chips{flex:1;margin:0}
 #fSeas,#aSeas{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fWho,#aWho{grid-template-columns:repeat(2,minmax(0,1fr))}
 #fBtn{position:relative;width:48px;padding:0;display:grid;place-items:center;flex:none}
 #fNum{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#c4232f;border:1.500px solid #fff;font-size:14px;line-height:19px}
 #fBox{margin:0 0 12px}
@@ -197,7 +198,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <div class="dots" id="dots"></div>
     <hr>
     <div class="fbar" id="fbar" hidden><button id="fBtn" data-al="filter" aria-expanded="false" aria-controls="fBox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7l16 .01M7 12l10 .01M10 17l4 .01"/></svg><b id="fNum" hidden></b></button><div class="chips" id="fSeas"></div></div>
-    <div class="box" id="fBox" hidden><h2 data-t="scent"></h2><div class="chips" id="fScent"></div><button class="wide" id="fClear" data-t="clear"></button></div>
+    <div class="box" id="fBox" hidden><h2 data-t="who"></h2><div class="chips" id="fWho"></div><h2 class="gap" data-t="scent"></h2><div class="chips" id="fScent"></div><button class="wide" id="fClear" data-t="clear"></button></div>
     <div class="cols" id="cols"></div>
     <p id="none" class="box empty" hidden></p>
   </section>
@@ -276,6 +277,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <label for="aN0" data-t="nLat"></label><input id="aN0" maxlength="60">
         <label for="aN1" data-t="nKir"></label><input id="aN1" maxlength="60">
         <label for="aN2" data-t="nRu"></label><input id="aN2" maxlength="60">
+        <h2 class="gap" data-t="who"></h2><small data-t="whoHint"></small><div class="chips" id="aWho"></div>
         <h2 class="gap" data-t="scent"></h2><div class="chips" id="aScent"></div>
         <h2 class="gap" data-t="season"></h2><small data-t="seasonHint"></small><div class="chips" id="aSeas"></div>
         <label for="aFile" data-t="photo"></label>
@@ -391,6 +393,7 @@ const T = {
   tapNum: ['Telegramni oching, «Start»ni bosing va shu sonni tanlang:', 'Telegram’ни очинг, «Start»ни босинг ва шу сонни танланг:', 'Откройте Telegram, нажмите «Start» и выберите число:'],
   openTg: ['Telegramni ochish', 'Telegram’ни очиш', 'Открыть Telegram'], waiting: ['Tasdiqlashingiz kutilmoqda…', 'Тасдиқлашингиз кутилмоқда…', 'Ждём подтверждения…'],
   loginOld: ['Kirish amalga oshmadi. Qaytadan bosing', 'Кириш амалга ошмади. Қайтадан босинг', 'Войти не удалось. Нажмите ещё раз'], welcome: ['Xush kelibsiz!', 'Хуш келибсиз!', 'Добро пожаловать!'],
+  who: ['Kim uchun', 'Ким учун', 'Для кого'], whoHint: ['Hammaga mos bo‘lsa, ikkalasini belgilang', 'Ҳаммага мос бўлса, иккаласини белгиланг', 'Если подходит всем, отметьте оба'], erkak: ['Erkaklar', 'Эркаклар', 'Мужской'], ayol: ['Ayollar', 'Аёллар', 'Женский'],
   filter: ['Filtr', 'Филтр', 'Фильтр'], scent: ['Hidi', 'Ҳиди', 'Аромат'], season: ['Fasli', 'Фасли', 'Сезон'], seasonHint: ['Mos fasllarning hammasini belgilang', 'Мос фаслларнинг ҳаммасини белгиланг', 'Отметьте все подходящие сезоны'], clear: ['Filtrni tozalash', 'Филтрни тозалаш', 'Сбросить фильтр'],
   otkir: ['O‘tkir', 'Ўткир', 'Резкий'], shirin: ['Shirin', 'Ширин', 'Сладкий'], yengil: ['Yengil', 'Енгил', 'Лёгкий'], gulli: ['Gulli', 'Гулли', 'Цветочный'], mevali: ['Mevali', 'Мевали', 'Фруктовый'], yogoch: ['Yog‘ochli', 'Ёғочли', 'Древесный'],
   bahor: ['Bahor', 'Баҳор', 'Весна'], yoz: ['Yoz', 'Ёз', 'Лето'], kuz: ['Kuz', 'Куз', 'Осень'], qish: ['Qish', 'Қиш', 'Зима'],
@@ -475,15 +478,15 @@ let toastT;
 const toast = x => { $('toast').textContent = x; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3500); };
 
 // KATALOG
-const SCENT = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch'], SEASON = ['bahor', 'yoz', 'kuz', 'qish'];
+const WHO = ['erkak', 'ayol'], SCENT = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch'], SEASON = ['bahor', 'yoz', 'kuz', 'qish'];
 const chips = (box, keys, on) => $(box).innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k) ? 'on' : ''}">${t(k)}</button>`).join('');
 const toggle = (e, on) => { const b = e.target.closest('[data-k]'); if (!b) return false; const k = b.dataset.k, x = !on.has(k); x ? on.add(k) : on.delete(k); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); return true; };
 const want = new Set();
-// Bir guruhdan bittasi mos kelsa yetadi (Kuz yoki Qish), ikki guruh birga mos kelishi kerak (Shirin va Qish)
-const fits = it => [SCENT, SEASON].every(g => { const w = g.filter(k => want.has(k)); return !w.length || w.some(k => it.tags.includes(k)); });
-const drawFilter = () => { chips('fSeas', SEASON, want); chips('fScent', SCENT, want); countFilter(); };
-const countFilter = () => { const n = SCENT.filter(k => want.has(k)).length; $('fNum').hidden = !n; $('fNum').textContent = n; $('fClear').hidden = !want.size; $('fbar').hidden = !items.length; };
-$('fSeas').onclick = $('fScent').onclick = e => { if (toggle(e, want)) { countFilter(); drawCards(); } };
+// Bir guruhdan bittasi mos kelsa yetadi (Kuz yoki Qish), guruhlar birga mos kelishi kerak (Shirin va Qish)
+const fits = it => [WHO, SCENT, SEASON].every(g => { const w = g.filter(k => want.has(k)); return !w.length || w.some(k => it.tags.includes(k)); });
+const drawFilter = () => { chips('fSeas', SEASON, want); chips('fWho', WHO, want); chips('fScent', SCENT, want); countFilter(); };
+const countFilter = () => { const n = [...WHO, ...SCENT].filter(k => want.has(k)).length; $('fNum').hidden = !n; $('fNum').textContent = n; $('fClear').hidden = !want.size; $('fbar').hidden = !items.length; };
+$('fSeas').onclick = $('fWho').onclick = $('fScent').onclick = e => { if (toggle(e, want)) { countFilter(); drawCards(); } };
 $('fClear').onclick = () => { want.clear(); drawFilter(); drawCards(); };
 $('fBtn').onclick = () => { const o = $('fBox').hidden; $('fBox').hidden = !o; $('fBtn').setAttribute('aria-expanded', o); };
 const priceHtml = it => {
@@ -706,7 +709,7 @@ const drawAPic = () => $('aPic').innerHTML = pic(aImg, t('photo'));
 const drawItem = () => {
   const it = aIt();
   [0, 1, 2].forEach(i => $('aN' + i).value = it ? i && it.name[i] === it.name[0] ? '' : it.name[i] : '');
-  aTags = new Set(it?.tags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
+  aTags = new Set(it?.tags); chips('aWho', WHO, aTags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
   aImg = it?.img ?? null; $('aFile').value = ''; drawAPic();
   $('aRatio').value = it?.ratio || '1/1'; $('aPic').style.aspectRatio = $('aRatio').value;
   $('aRows').innerHTML = it ? Object.entries(it.vol).map(([v, p]) => rowHtml(v, p)).join('') : [3, 6, 12].map(v => rowHtml(v, '')).join('');
@@ -745,7 +748,7 @@ $('aOrders').onclick = e => {
 };
 $('aRatio').onchange = () => $('aPic').style.aspectRatio = $('aRatio').value;
 $('aRows').onclick = e => { if (e.target.matches('button')) e.target.closest('.vrow').remove(); };
-$('aScent').onclick = $('aSeas').onclick = e => toggle(e, aTags);
+$('aWho').onclick = $('aScent').onclick = $('aSeas').onclick = e => toggle(e, aTags);
 $('aMore').onclick = () => { $('aRows').insertAdjacentHTML('beforeend', rowHtml('', '')); $('aRows').lastElementChild.querySelector('input').focus(); };
 // Rasm telefonda kichraytirilib yuboriladi
 const upload = async (file, max) => {

@@ -19,7 +19,7 @@ export default {
 
 const MIN = 6e4, DAY = 864e5;
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 0/O va 1/I yo'q
-const TAGS = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch', 'bahor', 'yoz', 'kuz', 'qish']; // hidi va fasli
+const TAGS = ['erkak', 'ayol', 'otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch', 'bahor', 'yoz', 'kuz', 'qish']; // kim uchun, hidi, fasli
 const RATIOS = ['1/1', '4/3', '3/4'];
 
 class Err extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
