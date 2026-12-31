@@ -67,7 +67,8 @@ export class Dokon extends DurableObject {
         base INTEGER NOT NULL, one INTEGER NOT NULL, sum INTEGER NOT NULL, promo TEXT, step INTEGER NOT NULL DEFAULT -1, off INTEGER NOT NULL DEFAULT 0, code TEXT UNIQUE, t INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid);`);
     // Ishlab turgan bazaga keyin qo'shilgan ustun
-    if (!this.all('PRAGMA table_info(items)').some(c => c.name === 'tags')) this.all("ALTER TABLE items ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
+    const cols = this.all('PRAGMA table_info(items)').map(c => c.name);
+    for (const c of ['tags', 'imgs']) if (!cols.includes(c)) this.all(`ALTER TABLE items ADD COLUMN ${c} TEXT NOT NULL DEFAULT '[]'`);
   }
   all(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray(); }
   one(q, ...a) { return this.all(q, ...a)[0]; }
@@ -137,8 +138,9 @@ export class Dokon extends DurableObject {
   items() {
     const vols = {};
     for (const v of this.all('SELECT * FROM vols ORDER BY ml')) (vols[v.item] ||= {})[v.ml] = v.price;
-    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), ratio: i.ratio, img: i.img, vol: vols[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
+    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), ratio: i.ratio, img: i.img, imgs: this.pics(i), vol: vols[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
   }
+  pics(i) { const a = JSON.parse(i.imgs); return a.length ? a : i.img ? [i.img] : []; } // img: asosiy (birinchi) rasm
   start(me) {
     return {
       now: Date.now(), items: this.items(), ads: this.all('SELECT * FROM ads ORDER BY id'),
@@ -212,7 +214,9 @@ export class Dokon extends DurableObject {
       case 'atir': {
         const lat = str(b.name?.[0], 60) || bad('aName'), name = JSON.stringify([lat, str(b.name[1], 60) || lat, str(b.name[2], 60) || lat]);
         if (!RATIOS.includes(b.ratio)) bad('bad');
-        const vol = Array.isArray(b.vol) ? b.vol : [], ph = this.img(b.img);
+        const vol = Array.isArray(b.vol) ? b.vol : [], list = Array.isArray(b.imgs) ? b.imgs : b.img ? [b.img] : [];
+        if (list.length > 6) bad('aPics');
+        const pics = [...new Set(list.map(x => this.img(x) || bad('bad')))], imgs = JSON.stringify(pics), ph = pics[0] ?? null;
         if (!vol.length || vol.length > 12) bad('aLast');
         for (const v of vol) { if (!Array.isArray(v)) bad('bad'); int(v[0], 1, 999, 'aNum2'); int(v[1], 1, 999999, 'aNum2'); }
         if (new Set(vol.map(v => v[0])).size !== vol.length) bad('aHas');
@@ -220,10 +224,13 @@ export class Dokon extends DurableObject {
         const tags = JSON.stringify(TAGS.filter(x => Array.isArray(b.tags) && b.tags.includes(x)));
         const id = this.ctx.storage.transactionSync(() => {
           let id = b.id;
-          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, int(id, 1, 1e9))) bad('gone', 409); }
-          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags) VALUES(?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags).id;
+          const was = id ? this.one('SELECT img,imgs FROM items WHERE id=?', int(id, 1, 1e9)) : null;
+          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=?,imgs=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, int(id, 1, 1e9))) bad('gone', 409); }
+          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags,imgs) VALUES(?,?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags, imgs).id;
           this.all('DELETE FROM vols WHERE item=?', id);
           for (const [ml, price] of vol) this.all('INSERT INTO vols VALUES(?,?,?)', id, ml, price);
+          // olib tashlangan rasm boshqa joyda ishlatilmasa, bazadan ham o'chadi
+          for (const x of was ? this.pics(was) : []) if (!pics.includes(x) && !this.one("SELECT 1 FROM orders WHERE img=? UNION SELECT 1 FROM ads WHERE img=? UNION SELECT 1 FROM items WHERE img=? OR imgs LIKE '%'||?||'%'", x, x, x, x)) this.all('DELETE FROM imgs WHERE id=?', x);
           return id;
         });
         return { id, items: this.items() };

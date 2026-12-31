@@ -176,7 +176,17 @@ textarea{font:inherit;color:var(--ink);color-scheme:light;width:100%;padding:10p
 #aAll label{display:block;font-size:14px;margin:12px 0 4px}#aAll h2 label{font-size:17px;margin:0 0 8px}
 #aAll input[type=file]{padding:8px;font-size:14px;height:auto}
 input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:0;border-radius:8px;min-height:32px;padding:0 10px;margin-right:8px}
-#aPic{width:140px;margin-bottom:8px}
+#aPics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-bottom:10px}
+#aPics .row{gap:4px;margin-top:6px}#aPics button{flex:1;padding:0;display:grid;place-items:center;font-size:18px}
+#aPics .img{position:relative}#aPics .img b{position:absolute;left:6px;top:6px;padding:1px 8px;border-radius:7px;font-size:14px;color:#fff;background:var(--on)}
+.gal{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer}.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.img{position:relative}.gd{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:5px;padding:5px 7px;border-radius:9px;background:rgba(0,0,0,.45);pointer-events:none}
+.gd i{width:6px;height:6px;border-radius:6px;background:#fff;opacity:.55}.gd .cur{width:14px;opacity:1}
+#crop{width:min(100% - 16px,464px);max-width:none;max-height:calc(100dvh - 16px);margin:auto;padding:14px;border:1.5px solid transparent;border-radius:16px;color:var(--ink);background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box}
+#crop::backdrop{background:rgba(0,0,0,.72)}#crop p{margin:4px 0 10px}#crop .main{margin:0}
+#cropC{display:block;margin:0 auto;touch-action:none;cursor:grab;border-radius:8px;outline:2px solid #a87a2a;background:#fff}
+#cropZ{border:0;padding:0;background:none;accent-color:var(--on);margin:8px 0}
 .thumb{width:140px;aspect-ratio:16/9;flex:none}
 .wide{width:100%;margin-top:10px}.gap{margin-top:18px}
 .two>*{flex:1}.two{align-items:flex-end}.aord .two{align-items:stretch;margin-top:8px}.aord .two .main{flex:1.6;margin:0;font-size:14px}.aord .two button{font-size:14px}
@@ -292,11 +302,11 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <h2 class="gap" data-t="who"></h2><small data-t="whoHint"></small><div class="chips" id="aWho"></div>
         <h2 class="gap" data-t="scent"></h2><div class="chips" id="aScent"></div>
         <h2 class="gap" data-t="season"></h2><small data-t="seasonHint"></small><div class="chips" id="aSeas"></div>
-        <label for="aFile" data-t="photo"></label>
-        <div class="img" id="aPic"></div>
-        <input id="aFile" type="file" accept="image/*">
         <label for="aRatio" data-t="ratio"></label>
         <select id="aRatio"><option value="1/1">1:1</option><option value="4/3">4:3</option><option value="3/4">3:4</option></select>
+        <label for="aFile" data-t="photos"></label>
+        <div id="aPics"></div>
+        <input id="aFile" type="file" accept="image/*" multiple>
         <h2 class="gap" data-t="volPrices"></h2>
         <div id="aRows"></div>
         <button type="button" id="aMore" class="wide" data-t="newVol"></button>
@@ -333,6 +343,8 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
   <button data-go="profil"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/></svg><span data-t="profile"></span></button>
   <button id="mAdmin" data-go="admin" hidden><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b id="aNew" hidden></b></i><span data-t="adminS"></span></button>
 </nav>
+<dialog id="crop" aria-labelledby="cropT"><form method="dialog"><h2 id="cropT"></h2><p class="s" data-t="cropHint"></p><canvas id="cropC"></canvas>
+  <input id="cropZ" type="range" min="0" max="100" step="any" data-al="zoom"><div class="row two"><button type="button" id="cropNo" data-t="cancel"></button><button type="button" class="main" id="cropOk" data-t="done"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -423,6 +435,8 @@ const T = {
   moved: ['Holat allaqachon o‘zgargan', 'Ҳолат аллақачон ўзгарган', 'Статус уже изменён'], noAdmin: ['Bu bo‘lim faqat do‘kon egasi uchun', 'Бу бўлим фақат дўкон эгаси учун', 'Раздел только для владельца'],
   saved: ['Saqlandi', 'Сақланди', 'Сохранено'], gonned: ['O‘chirildi', 'Ўчирилди', 'Удалено'], save: ['Saqlash', 'Сақлаш', 'Сохранить'], newItem: ['+ Yangi atir', '+ Янги атир', '+ Новый аромат'],
   nLat: ['Nomi (lotin)', 'Номи (лотин)', 'Название (латиница)'], nKir: ['Nomi (kirill), ixtiyoriy', 'Номи (кирилл), ихтиёрий', 'Название (кириллица), не обязательно'], nRu: ['Nomi (ruscha), ixtiyoriy', 'Номи (русча), ихтиёрий', 'Название (русское), не обязательно'],
+  photos: ['Rasmlar, 6 tagacha. Birinchisi asosiy bo‘ladi', 'Расмлар, 6 тагача. Биринчиси асосий бўлади', 'Фото, до 6. Первое будет главным'], first: ['Asosiy', 'Асосий', 'Главное'], toFirst: ['Asosiy qilish', 'Асосий қилиш', 'Сделать главным'],
+  cropT: ['Rasmni kesish', 'Расмни кесиш', 'Обрезка фото'], cropHint: ['Barmoq bilan suring, ikki barmoq bilan kattalashtiring', 'Бармоқ билан суринг, икки бармоқ билан катталаштиринг', 'Двигайте пальцем, увеличивайте двумя'], zoom: ['Kattalashtirish', 'Катталаштириш', 'Масштаб'], done: ['Tayyor', 'Тайёр', 'Готово'], aPics: ['Ko‘pi bilan 6 ta rasm qo‘ysa bo‘ladi', 'Кўпи билан 6 та расм қўйса бўлади', 'Можно не больше 6 фото'],
   photo: ['Rasm', 'Расм', 'Фото'], ratio: ['Rasm shakli', 'Расм шакли', 'Формат фото'],
   offT: ['Chegirma (hamma hajmga)', 'Чегирма (ҳамма ҳажмга)', 'Скидка (на все объёмы)'], pct: ['Foiz, %', 'Фоиз, %', 'Процент, %'], tillL: ['Oxirgi kuni', 'Охирги куни', 'Последний день'], offHint: ['Chegirma yo‘q bo‘lsa, bo‘sh qoldiring', 'Чегирма йўқ бўлса, бўш қолдиринг', 'Нет скидки – оставьте пустым'],
   promos: ['Promokodlar', 'Промокодлар', 'Промокоды'], pCode: ['Kod, masalan BAHOR10', 'Код, масалан BAHOR10', 'Код, например BAHOR10'],
@@ -480,6 +494,11 @@ const bottle = ([s, c]) => { const [y, d] = shapes[s]; return `<svg viewBox="0 0
   <rect x="38" y="66" width="24" height="15" rx="1.500" fill="#fffaf0" stroke="url(#cap)"/><path d="M42 71.500h16M45 75.500h10" stroke="#a87a2a"/></svg>`; };
 const pic = (img, alt) => img ? `<img src="/rasm/${esc(img)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : bottle([3, '#c9a46a']);
 
+// Bir necha rasm: surib yoki bosib ko'riladi
+const gal = it => it.imgs.length < 2 ? pic(it.img, it.name[L]) : `<div class="gal">${it.imgs.map(x => pic(x, it.name[L])).join('')}</div><span class="gd" aria-hidden="true">${it.imgs.map((_, i) => `<i class="${i ? '' : 'cur'}"></i>`).join('')}</span>`;
+const galAt = g => Math.round(g.scrollLeft / g.clientWidth);
+document.addEventListener('scroll', e => { const g = e.target; if (g.className === 'gal') [...g.nextElementSibling.children].forEach((d, i) => d.classList.toggle('cur', i === galAt(g))); }, true);
+document.addEventListener('click', e => { const g = e.target.closest?.('.gal'); if (g) g.scrollTo({ left: (galAt(g) + 1) % g.children.length * g.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' }); });
 const live = it => it.off && clock() <= it.off.to;
 const cut = (p, pct) => Math.round(p * (100 - pct) / 100);
 const now = (it, v) => live(it) ? cut(it.vol[v], it.off.pct) : it.vol[v];
@@ -511,7 +530,7 @@ const priceHtml = it => {
 };
 const volHtml = (it, on) => Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}">${ml(v)}</button>`).join('');
 const cardHtml = it => `<article class="card" data-i="${it.id}">
-  <div class="img" style="aspect-ratio:${it.ratio}">${pic(it.img, it.name[L])}</div>
+  <div class="img" style="aspect-ratio:${it.ratio}">${gal(it)}</div>
   <h2>${esc(it.name[L])}</h2>${it.tags.length ? `
   <p class="tags">${it.tags.map(k => t(k)).join(' · ')}</p>` : ''}
   <div class="vol">${volHtml(it, it.pick)}</div>
@@ -570,7 +589,7 @@ const drawOrder = () => {
   if (!sel) return;
   if (!(sel.v in sel.it.vol)) sel.v = sel.it.pick;
   const { it, v } = sel, base = it.vol[v];
-  $('oImg').innerHTML = pic(it.img, it.name[L]);
+  const g = gal(it); if ($('oImg').seen !== g) $('oImg').innerHTML = $('oImg').seen = g; // miqdor bosilganda rasm boshiga qaytmaydi
   $('oName').textContent = it.name[L];
   $('oVol').innerHTML = volHtml(it, v);
   $('oQty').textContent = qty; $('minus').disabled = qty < 2;
@@ -706,7 +725,7 @@ const skin = s => {
 $('skins').onclick = e => { const s = e.target.dataset.s; if (s) { skin(s); save('up-mavzu', s); } };
 
 // ADMIN PANEL
-let aData = { orders: [], promos: [] }, aImg = null;
+let aData = { orders: [], promos: [] }, aPics = [];
 const num = x => /^\d+$/.test(x.trim()) ? +x : 0;
 const adm = (what, body) => api('admin/' + what, body);
 let aTags = new Set(), aId = 0, page = 'admin';
@@ -744,13 +763,14 @@ const drawAShop = () => { $('aPhone').value = shop.phone || ''; $('aTg').value =
 const payRow = (p = {}) => `<div class="prow"><div class="row"><input data-f="name" maxlength="40" value="${esc(p.name)}" placeholder="${t('payName')}" aria-label="${t('payName')}"><button type="button" aria-label="${t('del')}">✕</button></div><input data-f="num" maxlength="40" value="${esc(p.num)}" placeholder="${t('payNum')}" aria-label="${t('payNum')}"><input data-f="who" maxlength="60" value="${esc(p.who)}" placeholder="${t('payWho')}" aria-label="${t('payWho')}"></div>`;
 const drawAPay = () => { $('aPays').innerHTML = (shop.pays?.length ? shop.pays : [{}]).map(payRow).join(''); $('aPay').value = shop.pay || ''; };
 const rowHtml = (v, p) => `<div class="row arow vrow"><input inputmode="numeric" value="${v}" placeholder="${t('volMl')}" aria-label="${t('volMl')}"><input inputmode="numeric" value="${p}" placeholder="${t('priceSom')}" aria-label="${t('priceSom')}"><button type="button" aria-label="${t('del')}">✕</button></div>`;
-const drawAPic = () => $('aPic').innerHTML = pic(aImg, t('photo'));
+const ICON = d => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const drawAPics = () => $('aPics').innerHTML = aPics.map((p, i) => `<div data-i="${i}"><div class="img" style="aspect-ratio:${$('aRatio').value}"><img src="${p.url || '/rasm/' + esc(p.id)}" alt="${t('photo')} ${i + 1}">${i ? '' : `<b>${t('first')}</b>`}</div>
+  <div class="row"><button type="button" data-a="kes" aria-label="${t('cropT')}">${ICON('M6 2v16h16M2 6h16v16')}</button>${i ? `<button type="button" data-a="bosh" aria-label="${t('toFirst')}">${ICON('M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.300-6.200L3 9.500l6.300-.7z')}</button>` : ''}<button type="button" data-a="och" aria-label="${t('del')}">✕</button></div></div>`).join('');
 const drawItem = () => {
   const it = aIt();
   [0, 1, 2].forEach(i => $('aN' + i).value = it ? i && it.name[i] === it.name[0] ? '' : it.name[i] : '');
   aTags = new Set(it?.tags); chips('aWho', WHO, aTags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
-  aImg = it?.img ?? null; $('aFile').value = ''; drawAPic();
-  $('aRatio').value = it?.ratio || '1/1'; $('aPic').style.aspectRatio = $('aRatio').value;
+  $('aRatio').value = it?.ratio || '1/1'; aPics = (it?.imgs || []).map(id => ({ id })); $('aFile').value = ''; drawAPics();
   $('aRows').innerHTML = it ? Object.entries(it.vol).map(([v, p]) => rowHtml(v, p)).join('') : [3, 6, 12].map(v => rowHtml(v, '')).join('');
   $('aPct').value = it?.off?.pct || ''; $('aTill').value = dayOf(it?.off?.to); $('aDel').hidden = !it;
 };
@@ -786,22 +806,61 @@ $('aOrders').onclick = $('aFound').onclick = e => {
   if (b.dataset.next) busy(b, run(() => adm('keyingi', { n: +b.dataset.next, step: +b.dataset.step })));
   else twice(b, run(() => adm('bekor', { n: +b.dataset.off })));
 };
-$('aRatio').onchange = () => $('aPic').style.aspectRatio = $('aRatio').value;
+$('aRatio').onchange = drawAPics;
 $('aRows').onclick = e => { if (e.target.matches('button')) e.target.closest('.vrow').remove(); };
 $('aWho').onclick = $('aScent').onclick = $('aSeas').onclick = e => toggle(e, aTags);
 $('aMore').onclick = () => { $('aRows').insertAdjacentHTML('beforeend', rowHtml('', '')); $('aRows').lastElementChild.querySelector('input').focus(); };
-// Rasm telefonda kichraytirilib yuboriladi
-const upload = async (file, max) => {
-  let blob;
-  try {
-    const im = await createImageBitmap(file), k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
-    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .84));
-  } catch { throw { err: 'img' }; }
-  return (await api('admin/rasm', blob, true)).id;
+const send = async blob => (await api('admin/rasm', blob, true)).id;
+// RASMNI KESISH: ramka qimirlamaydi, rasm suriladi. Eng kichik holatda rasm butun ko'rinadi, bo'sh joyi oq bo'ladi
+const crop = async (file, ratio, max, extra = '') => {
+  let im; try { im = await createImageBitmap(file); } catch { throw { err: 'img' }; }
+  const src = document.createElement('canvas'), q = Math.min(1, 2000 / Math.max(im.width, im.height)); // katta surat telefonni qiynamasin
+  src.width = Math.round(im.width * q); src.height = Math.round(im.height * q); src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); im.close();
+  const d = $('crop'), c = $('cropC'), z = $('cropZ'), g = c.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+  $('cropT').textContent = t('cropT') + extra; d.showModal();
+  const W = Math.floor(Math.min(d.querySelector('form').clientWidth - 4, innerHeight * .55 * ratio)), H = Math.round(W / ratio);
+  c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+  const lo = Math.min(W / src.width, H / src.height), cover = Math.max(W / src.width, H / src.height), hi = cover * 5;
+  let k = cover, x = (W - src.width * k) / 2, y = (H - src.height * k) / 2;
+  const fit = (p, box, size) => size <= box ? (box - size) / 2 : Math.min(0, Math.max(box - size, p));
+  const paint = (g, m) => { g.setTransform(m, 0, 0, m, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, src.width * k, src.height * k); };
+  const draw = () => { x = fit(x, W, src.width * k); y = fit(y, H, src.height * k); z.value = Math.log(k / lo) / Math.log(hi / lo) * 100; paint(g, dpr); };
+  const zoom = (n, cx = W / 2, cy = H / 2) => { n = Math.min(hi, Math.max(lo, n)); x = cx - (cx - x) * n / k; y = cy - (cy - y) * n / k; k = n; draw(); };
+  const at = new Map(), spot = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); at.set(e.pointerId, spot(e)); };
+  c.onpointermove = e => {
+    const a = at.get(e.pointerId); if (!a) return;
+    const b = spot(e), o = [...at].find(([id]) => id !== e.pointerId)?.[1]; at.set(e.pointerId, b);
+    if (!o) { x += b[0] - a[0]; y += b[1] - a[1]; return draw(); }
+    x += (b[0] - a[0]) / 2; y += (b[1] - a[1]) / 2;
+    zoom(k * Math.hypot(b[0] - o[0], b[1] - o[1]) / (Math.hypot(a[0] - o[0], a[1] - o[1]) || 1), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2);
+  };
+  c.onpointerup = c.onpointercancel = e => at.delete(e.pointerId);
+  c.onwheel = e => { e.preventDefault(); zoom(k * Math.exp(-e.deltaY / 500), ...spot(e)); };
+  z.oninput = () => zoom(lo * (hi / lo) ** (z.value / 100));
+  draw();
+  const ok = await new Promise(r => { $('cropOk').onclick = () => { r(true); d.close(); }; $('cropNo').onclick = () => d.close(); d.onclose = () => r(false); });
+  if (!ok) return null;
+  const m = Math.min(max / Math.max(W, H), Math.max(1 / k, 1)), out = document.createElement('canvas'); // yo'q aniqlikni sun'iy oshirmaydi
+  out.width = Math.round(W * m); out.height = Math.round(H * m); paint(out.getContext('2d'), m);
+  const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .85)); if (!blob) throw { err: 'img' };
+  return blob;
 };
-$('aFile').onchange = () => { const f = $('aFile').files[0]; if (f) busy($('aSave'), async () => { aImg = await upload(f, 900); drawAPic(); }); };
+const ratioOf = () => { const [w, h] = $('aRatio').value.split('/'); return w / h; };
+const addPic = (blob, i = aPics.length) => { aPics[i] = { blob, url: URL.createObjectURL(blob) }; drawAPics(); };
+$('aFile').onchange = () => {
+  const all = [...$('aFile').files], fs = all.slice(0, 6 - aPics.length); $('aFile').value = '';
+  if (fs.length < all.length) toast(t('aPics'));
+  busy($('aSave'), async () => { for (const [i, f] of fs.entries()) { const b = await crop(f, ratioOf(), 900, fs.length > 1 ? ` ${i + 1}/${fs.length}` : ''); if (b) addPic(b); } });
+};
+$('aPics').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.closest('[data-i]').dataset.i, p = aPics[i];
+  if (b.dataset.a === 'och') aPics.splice(i, 1);
+  if (b.dataset.a === 'bosh') aPics.unshift(...aPics.splice(i, 1));
+  if (b.dataset.a === 'kes') return busy(b, async () => { const n = await crop(p.blob || await (await fetch('/rasm/' + p.id)).blob(), ratioOf(), 900); if (n) addPic(n, i); });
+  drawAPics();
+};
 const changed = d => { d.items.forEach(i => i.pick = Object.keys(i.vol)[0]); items = d.items; if (sel) sel.it = items.find(i => i.id === sel.it.id); if (!sel?.it) sel = null; countFilter(); drawCards(); drawOrder(); };
 $('aForm').onsubmit = e => {
   e.preventDefault();
@@ -809,7 +868,8 @@ $('aForm').onsubmit = e => {
     const vol = [...$('aRows').children].map(r => [...r.querySelectorAll('input')].map(i => i.value)).filter(([v, p]) => v.trim() && p.trim() || p.trim()).map(r => r.map(num));
     const pct = $('aPct').value.trim();
     if (pct && !num(pct)) throw { err: 'aPct' };
-    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, img: aImg, tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
+    for (const p of aPics) p.id ||= await send(p.blob);
+    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, imgs: aPics.map(p => p.id), tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
     changed(d); go('admin-atirlar'); toast(t('saved'));
   });
 };
@@ -820,7 +880,7 @@ $('aPromoForm').onsubmit = e => {
 };
 $('aPromos').onclick = e => { const b = e.target.closest('button'); if (b) twice(b, async () => { aData = await adm('promo-ochir', { code: b.dataset.del }); drawPromos(); }); };
 $('aAds').onclick = e => { const b = e.target.closest('button'); if (b) twice(b, async () => { ads = (await adm('reklama-ochir', { id: +b.dataset.del })).ads; drawAAds(); drawAds(); }); };
-$('adFile').onchange = () => { const f = $('adFile').files[0]; $('adFile').disabled = false; if (f) busy($('adFile'), async () => { try { ads = (await adm('reklama', { img: await upload(f, 1280) })).ads; drawAAds(); drawAds(); toast(t('saved')); } finally { $('adFile').value = ''; } }); };
+$('adFile').onchange = () => { const f = $('adFile').files[0]; $('adFile').disabled = false; if (f) busy($('adFile'), async () => { try { const b = await crop(f, 16 / 9, 1280); if (!b) return; ads = (await adm('reklama', { img: await send(b) })).ads; drawAAds(); drawAds(); toast(t('saved')); } finally { $('adFile').value = ''; } }); };
 $('aShop').onsubmit = e => {
   e.preventDefault();
   busy($('aShopSave'), async () => { shop = (await adm('dokon', { phone: $('aPhone').value, tg: $('aTg').value })).shop; drawAShop(); drawUser(); drawOrders(); toast(t('saved')); });
