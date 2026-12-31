@@ -20,7 +20,7 @@ const mock = http.createServer((q, r) => {
 }).listen(TG);
 const env = { ...process.env, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', WRANGLER_SEND_METRICS: 'false' };
 for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) delete env[k];
-const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
 let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
 const stop = () => { try { process.kill(-w.pid); } catch {} mock.close(); mock.closeAllConnections(); };
 

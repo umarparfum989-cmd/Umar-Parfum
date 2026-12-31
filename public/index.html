@@ -2,9 +2,15 @@
 <html lang="uz-Latn" data-skin="yashil">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umar-Parfum</title>
 <meta name="description" content="Umar-Parfum – atir do‘koni. Yangi Nooqat, markaz.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/belgi-192.png">
+<link rel="apple-touch-icon" href="/belgi-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Umar-Parfum">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#052418">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('up-mavzu')==='pushti'?'pushti':'yashil'}catch{}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@500;700;800&display=swap">
@@ -23,7 +29,7 @@ body{margin:0;color:#fff;font:500 16px/1.4 Manrope,system-ui,sans-serif;overflow
 #back{position:fixed;inset:0;z-index:-2;background:var(--bg)}
 #dust{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 main,.menu{max-width:480px;margin:0 auto}
-main{min-height:100vh;padding:12px 12px 96px}
+main{min-height:100vh;padding:calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom))}
 h1,h2,p{margin:0}h1,h2{font-family:Lora,Georgia,serif;line-height:1.2}h1{font-size:22px}h2{font-size:17px}
 small,.s{font-size:14px}
 
@@ -129,6 +135,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
 .links a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
 a{color:inherit}
 a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoration:none;border:1.8px solid transparent;border-radius:11px;background:var(--btn) padding-box,var(--gold) border-box}
+#getHelp{white-space:pre-line;margin-top:12px}
 #tgBox{padding:24px 16px;gap:12px}
 #tgNum{font-size:52px;line-height:1;font-weight:800}
 textarea{font:inherit;color:var(--ink);color-scheme:light;width:100%;padding:10px 14px;resize:vertical;border:1.2px solid transparent;border-radius:11px;background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box}
@@ -141,10 +148,10 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
 .two>*{flex:1}.two{align-items:flex-end}.aord .two{align-items:stretch;margin-top:8px}.aord .two .main{flex:1.6;margin:0;font-size:14px}.aord .two button{font-size:14px}
 .vrow button{width:44px;padding:0}
 
-.menu{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:5px;background:var(--field);border-radius:18px 18px 0 0;z-index:2}
+.menu{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:var(--field);border-radius:18px 18px 0 0;z-index:2}
 .menu button{flex:1;min-height:58px;border:0;background:none;font-size:14px;display:grid;place-items:center;align-content:center;gap:2px;padding:0}
 .menu .on{background:var(--on);box-shadow:none;border-radius:14px}
-#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92%,440px);background:linear-gradient(var(--field),var(--field)) padding-box,var(--gold) border-box;border:1.2px solid transparent;border-radius:12px;padding:12px;font-size:14px;text-align:center;z-index:3}
+#toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92%,440px);background:linear-gradient(var(--field),var(--field)) padding-box,var(--gold) border-box;border:1.2px solid transparent;border-radius:12px;padding:12px;font-size:14px;text-align:center;z-index:3}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -219,6 +226,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <button class="main" id="login" style="margin-top:12px" data-t="login"></button>
     <div class="box empty" id="tgBox" hidden><p data-t="tapNum"></p><b id="tgNum"></b><a class="main" id="tgOpen" target="_blank" rel="noopener" data-t="openTg"></a><small data-t="waiting" role="status"></small></div>
     <div id="myOrders" hidden></div>
+    <div class="box" id="getApp" hidden><h2 data-t="getT"></h2><p class="s" data-t="getP"></p><button class="main" id="getBtn" style="margin-top:10px" data-t="getB"></button><p id="getHelp" hidden></p></div>
   </section>
 
   <section id="v-admin" hidden>
@@ -319,6 +327,11 @@ const T = {
   aNum2: ['Hajm va narxni raqam bilan yozing', 'Ҳажм ва нархни рақам билан ёзинг', 'Введите объём и цену цифрами'],
   aLast: ['Kamida bitta hajm qolishi kerak', 'Камида битта ҳажм қолиши керак', 'Должен остаться хотя бы один объём'],
   aHas: ['Bu hajm bor. Narxini yuqorida o‘zgartiring', 'Бу ҳажм бор. Нархини юқорида ўзгартиринг', 'Такой объём есть. Измените цену выше'],
+  getT: ['Umar-Parfum ilovasi', 'Umar-Parfum иловаси', 'Приложение Umar-Parfum'],
+  getP: ['Do‘konimiz telefoningiz ekranida tursin', 'Дўконимиз телефонингиз экранида турсин', 'Наш магазин на экране вашего телефона'],
+  getB: ['Telefonga o‘rnatish', 'Телефонга ўрнатиш', 'Установить на телефон'],
+  getIos: ['1. Saytni Safari’da oching.\n2. «Ulashish» tugmasini bosing (kvadratdan chiqqan strelka).\n3. «Ekranga qo‘shish» (Add to Home Screen) ni tanlang.', '1. Сайтни Safari’да очинг.\n2. «Улашиш» тугмасини босинг (квадратдан чиққан стрелка).\n3. «Экранга қўшиш» (Add to Home Screen) ни танланг.', '1. Откройте сайт в Safari.\n2. Нажмите «Поделиться» (квадрат со стрелкой).\n3. Выберите «На экран „Домой“».'],
+  getAnd: ['1. Saytni Chrome’da oching.\n2. Yuqoridagi ⋮ belgisini bosing.\n3. «Ilovani o‘rnatish» yoki «Ekranga qo‘shish» ni tanlang.', '1. Сайтни Chrome’да очинг.\n2. Юқоридаги ⋮ белгисини босинг.\n3. «Иловани ўрнатиш» ёки «Экранга қўшиш» ни танланг.', '1. Откройте сайт в Chrome.\n2. Нажмите ⋮ вверху.\n3. Выберите «Установить приложение» или «Добавить на гл. экран».'],
   loading: ['Yuklanmoqda…', 'Юкланмоқда…', 'Загрузка…'], soon: ['Atirlar tez orada qo‘shiladi', 'Атирлар тез орада қўшилади', 'Ароматы скоро появятся'],
   offline: ['Internet yoki server bilan aloqa yo‘q. Qayta urinib ko‘ring', 'Интернет ёки сервер билан алоқа йўқ. Қайта уриниб кўринг', 'Нет связи с сервером. Попробуйте ещё раз'], retry: ['Qayta urinish', 'Қайта уриниш', 'Повторить'],
   server: ['Serverda xato. Birozdan keyin urinib ko‘ring', 'Серверда хато. Бироздан кейин уриниб кўринг', 'Ошибка сервера. Попробуйте позже'],
@@ -560,8 +573,8 @@ $('burger').onclick = () => drawer($('drawer').hidden);
 // TELEGRAM ORQALI KIRISH
 let wait = null, asking = false;
 const showLogin = () => { $('tgBox').hidden = !wait; if (wait) { $('tgNum').textContent = wait.num; $('tgOpen').href = wait.url; } };
-$('login').onclick = e => busy(e.currentTarget, async () => { wait = { ...await api('kirish', { lang: L }), back }; try { sessionStorage.setItem('up-kirish', JSON.stringify(wait)); } catch {} showLogin(); });
-const endLogin = () => { wait = null; try { sessionStorage.removeItem('up-kirish'); } catch {} showLogin(); };
+$('login').onclick = e => busy(e.currentTarget, async () => { wait = { ...await api('kirish', { lang: L }), back }; try { localStorage.setItem('up-kirish', JSON.stringify(wait)); } catch {} showLogin(); });
+const endLogin = () => { wait = null; try { localStorage.removeItem('up-kirish'); } catch {} showLogin(); };
 const askLogin = async () => {
   if (!wait || asking || document.hidden) return;
   asking = true;
@@ -573,6 +586,19 @@ const askLogin = async () => {
 };
 setInterval(askLogin, 2000);
 $('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; drawer(false); drawAll(); });
+
+// ILOVANI O'RNATISH
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const isApp = matchMedia('(display-mode: standalone)');
+let offer = null;
+const drawGet = () => { $('getApp').hidden = isApp.matches || navigator.standalone === true; $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
+addEventListener('appinstalled', () => { $('getApp').hidden = true; });
+$('getBtn').onclick = async () => {
+  if (!offer) { $('getHelp').hidden = !$('getHelp').hidden; return; }
+  const o = offer; offer = null; o.prompt(); await o.userChoice;
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => console.error(e));
 
 // MAVZU
 const mark = (box, on) => [...$(box).children].forEach(b => { const x = on(b); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
@@ -666,7 +692,7 @@ const drawAll = () => {
   document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
   document.querySelectorAll('[data-al]').forEach(e => e.setAttribute('aria-label', t(e.dataset.al)));
   mark('langs', b => +b.dataset.l === L);
-  drawAds(); drawCards(); drawOrder(); drawUser(); drawOrders(); if (admin) drawAdmin();
+  drawAds(); drawCards(); drawOrder(); drawUser(); drawGet(); drawOrders(); if (admin) drawAdmin();
 };
 $('langs').onclick = e => { const l = e.target.dataset.l; if (l) { L = +l; save('up-til', l); drawAll(); } };
 
@@ -739,7 +765,7 @@ const boot = async () => {
 };
 $('again').onclick = boot;
 skin(document.documentElement.dataset.skin); drawAll(); show();
-try { wait = JSON.parse(sessionStorage.getItem('up-kirish')); showLogin(); } catch {}
+try { wait = JSON.parse(localStorage.getItem('up-kirish')); showLogin(); } catch {}
 boot();
 }
 </script>

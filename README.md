@@ -10,6 +10,8 @@ Atir do'koni: katalog, buyurtma, profil, admin panel. Server va baza Cloudflare'
 4. **O'zingizni egasi qilish.** Saytga Telegram orqali kiring, Profilda ID raqamingiz chiqadi. Xuddi 3-qadamdagidek `ADMIN_ID` nomli Secret qo'shing, qiymati – shu raqam. Sahifani yangilang: ☰ ichida "Admin panel" chiqadi.
 5. **To'ldirish.** Admin panelda do'kon ma'lumotlari, atirlar, promokod va reklama rasmlarini kiriting.
 
+**Ilova:** Profil → "Telefonga o‘rnatish". Alohida sozlash kerak emas.
+
 Botni saytga ulash avtomatik: birinchi marta "Telegram orqali kirish" bosilganda bo'ladi.
 
 ## Dasturchi uchun
