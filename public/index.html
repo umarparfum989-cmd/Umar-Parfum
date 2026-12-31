@@ -508,7 +508,10 @@ const kindOf = v => v.split('-')[0], mlOf = v => v.split('-')[1];
 const firstV = (it, kind) => { const k = Object.keys(it.vol).filter(v => !kind || kindOf(v) === kind); return k.find(v => it.left[v] !== 0) ?? k[0]; };
 let raw = '';
 const setItems = list => {
-  raw = JSON.stringify(list); const picks = Object.fromEntries(items.map(i => [i.id, i.pick])); items = list;
+  raw = JSON.stringify(list);
+  // Sayt yangilanayotganda server bir necha daqiqa eski ko'rinishda javob berishi mumkin
+  for (const i of list) { i.about ||= ['', '', '']; i.left ||= {}; i.imgs ||= i.img ? [i.img] : []; i.vol = Object.fromEntries(Object.entries(i.vol).map(([k, p]) => [k.includes('-') ? k : 'sep-' + k, p])); }
+  const picks = Object.fromEntries(items.map(i => [i.id, i.pick])); items = list;
   items.forEach(i => { const p = picks[i.id]; i.pick = p in i.vol && i.left[p] !== 0 ? p : firstV(i); });
   if (sel) { sel.it = items.find(i => i.id === sel.it.id); if (!sel.it) sel = null; }
 };
