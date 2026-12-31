@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umar-Parfum</title>
 <meta name="description" content="Umar-Parfum – atir do‘koni. Yangi Nooqat, markaz.">
-<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/belgi-192.png">
 <link rel="apple-touch-icon" href="/belgi-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Umar-Parfum">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#052418">
@@ -587,18 +585,22 @@ const askLogin = async () => {
 setInterval(askLogin, 2000);
 $('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; drawer(false); drawAll(); });
 
-// ILOVANI O'RNATISH
+// ILOVANI O'RNATISH: do'kon egasi "yoq" desa, false o'rniga true yoziladi
+const ILOVA = false;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const isApp = matchMedia('(display-mode: standalone)');
 let offer = null;
-const drawGet = () => { $('getApp').hidden = isApp.matches || navigator.standalone === true; $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
+const drawGet = () => { $('getApp').hidden = !ILOVA || isApp.matches || navigator.standalone === true; $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
 addEventListener('appinstalled', () => { $('getApp').hidden = true; });
 $('getBtn').onclick = async () => {
   if (!offer) { $('getHelp').hidden = !$('getHelp').hidden; return; }
   const o = offer; offer = null; o.prompt(); await o.userChoice;
 };
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => console.error(e));
+if (ILOVA) {
+  document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">');
+  navigator.serviceWorker?.register('/sw.js').catch(e => console.error(e));
+}
 
 // MAVZU
 const mark = (box, on) => [...$(box).children].forEach(b => { const x = on(b); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
