@@ -12,7 +12,7 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const mock = http.createServer((q, r) => {
   let b = ''; q.on('data', d => b += d).on('end', () => {
     if (q.url.startsWith('/file/')) return r.end(png);
-    const m = q.url.split('/').pop(), d = b ? JSON.parse(b) : {};
+    const m = q.url.split('/').pop(), form = /multipart/.test(q.headers['content-type']), d = !b ? {} : form ? Object.fromEntries([...b.matchAll(/name="(\w+)"[^]*?\r\n\r\n([^]*?)\r\n--/g)].map(x => [x[1], x[2]])) : JSON.parse(b);
     sent.push({ m, ...d }); if (m === 'setWebhook') hook = d;
     if (fault) return r.end(JSON.stringify({ ok: false, description: fault }));
     const result = { getMe: { username: 'test_bot' }, getUserProfilePhotos: { photos: [[{ file_id: 'f' }]] }, getFile: { file_path: 'a.png' } }[m] ?? true;
@@ -21,7 +21,7 @@ const mock = http.createServer((q, r) => {
 }).listen(TG);
 const env = { ...process.env, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', WRANGLER_SEND_METRICS: 'false' };
 for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) delete env[k];
-const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', process.env.BAZA || mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', 'SUPER_ID:888', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', process.env.BAZA || mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', 'SUPER_ID:888', '--var', `PAY_HOURS:${process.env.SOAT || 24}`, '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
 let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
 const stop = () => { try { process.kill(-w.pid); } catch {} mock.close(); mock.closeAllConnections(); };
 
@@ -117,6 +117,40 @@ try {
   assert.deepEqual((await sup('admin/ilova', { on: true, apk: false, logo: lg })).app, { on: true, apk: false, logo: lg }); assert.equal((await man()).icons[1].src, '/rasm/' + lg); assert.equal((await man()).start_url, '/');
   assert.equal((await sup('admin/ilova', { on: true, logo: 'yoq' })).err, 'bad'); assert.equal((await g('boshlash')).app.logo, lg);
   await sup('admin/ilova', {}); assert.equal((await man()).icons.length, 3); assert.equal((await g('boshlash')).app.on, false);
+  // chek: mijoz yuboradi, admin qabul yoki rad qiladi
+  {
+    for (const x of (await u('buyurtmalar')).orders) if (!x.off && x.step < 0) assert.equal((await u('bekor', { n: x.n })).s, 200);
+    await a('admin/atir', { ...base, id, pct: 0, vol: [['sep', 12, 800, 5]] });
+    const st = async () => (await g('boshlash')).items.find(i => i.id === id).left['sep-12'], B = { item: id, kind: 'sep', ml: 12, qty: 1, sum: 800 }, jpg = x => Buffer.concat([Buffer.from([255, 216, 255]), Buffer.from(x)]), pdf = Buffer.from('%PDF-1.4 namuna');
+    const see = async (c, n) => { const r = await fetch(O + '/api/chek/' + n, { headers: { cookie: c.raw?.split(';')[0] || '' } }); return [r.status, r.headers.get('content-type'), r.headers.get('cache-control')]; };
+    let n = (await u('buyurtma', B)).orders[0]; assert.equal(await st(), 4); assert.equal(n.chk, 0); assert.ok(process.env.SOAT || n.till > Date.now() + 23 * 36e5);
+    assert.equal((await g('chek/' + n.n, png)).s, 401); assert.equal((await a('chek/' + n.n, png)).err, 'moved'); assert.equal((await u('chek/' + n.n, Buffer.from('<svg/>'))).err, 'chekBad'); assert.equal((await u('chek/' + n.n, Buffer.alloc(19e5))).err, 'big');
+    n = (await u('chek/' + n.n, jpg('bir'))).orders[0]; assert.deepEqual([n.chk, n.pdf], [1, false]); assert.equal((await u('bekor', { n: n.n })).err, 'moved');
+    assert.deepEqual(await see(u, n.n), [200, 'image/jpeg', 'private,no-store']); assert.equal((await see(a, n.n))[0], 200); assert.equal((await see(g, n.n))[0], 404);
+    assert.equal((await u('admin/rad', { n: n.n, t: n.chkT })).s, 403); assert.equal((await a('admin/rad', { n: n.n, t: n.chkT - 1 })).err, 'moved');
+    const rj = await a('admin/rad', { n: n.n, t: n.chkT, why: 'Summa kam $&' }); assert.deepEqual([rj.order.chk, rj.order.why], [2, 'Summa kam $&']); assert.equal((await a('admin/rad', { n: n.n, t: n.chkT })).err, 'moved');
+    n = (await u('chek/' + n.n, pdf)).orders[0]; assert.deepEqual([n.chk, n.pdf, n.why], [1, true, '']);
+    // ikkinchi buyurtma: aynan o'sha chek, admin ogohlantiriladi, Telegramdan rad etiladi
+    let k = (await u('buyurtma', B)).orders[0]; k = (await u('chek/' + k.n, pdf)).orders[0]; assert.equal((await a('admin')).orders.find(x => x.n === k.n).twin, n.n);
+    await wait(300); const ph = sent.filter(x => x.m === 'sendPhoto' || x.m === 'sendDocument'); assert.equal(ph.filter(x => x.chat_id === '777').length, 3); assert.match(ph.at(-1).caption, /ham yuborilgan/); assert.match(ph.at(-1).reply_markup, new RegExp(`r:${k.n}:${k.chkT}`));
+    assert.ok(sent.some(x => x.chat_id === 5 && /Summa kam \$&/.test(x.text)));
+    const tapPic = (from, data) => tgPost({ callback_query: { id: 'q', data, from: { id: from, first_name: 'A' }, message: { message_id: 1, chat: { id: from }, document: {} } } });
+    await tapPic(5, `r:${k.n}:${k.chkT}`); assert.equal((await u('buyurtmalar')).orders[0].chk, 1); await tapPic(777, `r:${k.n}:${k.chkT}`); assert.equal((await u('buyurtmalar')).orders[0].chk, 2); assert.equal(sent.at(-1).m, 'editMessageCaption');
+    // chekni botga tashlash: bitta buyurtma kutayotgan bo'lsa o'zi tushadi, ko'p bo'lsa so'raydi
+    const photo = id => tgPost({ message: { photo: [{ file_id: 'kichik' }, { file_id: 'katta' }], chat: { id, type: 'private' }, from: { id, first_name: 'A' } } });
+    await photo(5); assert.equal((await u('buyurtmalar')).orders[0].chk, 1); await photo(5); assert.match(sent.at(-1).text, /topilmadi/);
+    const [k1, k2] = [(await u('buyurtma', B)).orders[0].n, (await u('buyurtma', B)).orders[0].n]; await photo(5); assert.equal(sent.at(-1).reply_markup.inline_keyboard.length, 2); await tap(5, 'c:' + k1);
+    const l5 = (await u('buyurtmalar')).orders; assert.deepEqual([l5[0].chk, l5[1].chk], [0, 1]); await tap(5, 'c:' + k2); assert.equal((await u('buyurtmalar')).orders[0].chk, 0);
+    // mijoz bekor qiladi, ombor qaytadi; tasdiqlash kod beradi; mijozga xabar
+    assert.equal(await st(), 1); const bk = await Promise.all([1, 2].map(() => u('bekor', { n: k2 }))); assert.deepEqual(bk.map(x => x.s).sort(), [200, 409]); assert.equal(await st(), 2);
+    assert.ok((await a('admin/keyingi', { n: n.n, step: -1 })).order.code); assert.equal((await u('chek/' + n.n, pdf)).err, 'moved');
+    assert.equal((await a('admin/xabar', { n: n.n, text: '' })).err, 'noText'); assert.equal((await a('admin/xabar', { n: n.n, text: 'Salom' })).s, 200); assert.match(sent.at(-1).text, /Do‘kondan xabar[^]*Salom/); assert.equal((await u('admin/xabar', { n: n.n, text: 'x' })).s, 403);
+    // QR-kod: raqamsiz ham bo'ladi, olib tashlansa rasmi o'chadi
+    const qr = (await a('admin/rasm', png)).id; assert.equal((await a('admin/tolov', { pays: [{ name: 'MBank', qr }, { name: 'O!', num: '0700' }] })).shop.pays[0].qr, qr); assert.equal((await a('admin/tolov', { pays: [{ name: 'MBank', qr: 'yoq' }] })).err, 'bad');
+    await a('admin/tolov', { pays: [{ name: 'MBank', num: '0555 000 000', who: 'Namuna' }], pay: 'Chekni yuboring' }); assert.equal((await fetch(O + '/rasm/' + qr + '?1')).status, 404);
+    for (const x of (await u('buyurtmalar')).orders) if (!x.off && x.step < 4) await a('admin/bekor', { n: x.n }); assert.equal(await st(), 5);
+    await a('admin/atir', { ...base, id });
+  }
   // ombor: buyurtma band qiladi, bekor bo'lsa qaytadi, admin yozganda sotuv yo'qolmaydi
   const st1 = async () => (await g('boshlash')).items.find(i => i.id === id).left, put = (to, from) => a('admin/atir', { ...base, id, pct: 0, vol: [['sep', 3, 250], ['sur', 12, 500, to, from]] });
   assert.deepEqual((await g('boshlash')).items[0].about, ['Sharqona', 'Sharqona', 'Восточный']); assert.equal((await put(-1)).err, 'aNum2');

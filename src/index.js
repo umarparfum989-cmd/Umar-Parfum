@@ -52,9 +52,23 @@ const M = {
   s2: ['Tayyorlanmoqda', 'Тайёрланмоқда', 'Готовится'],
   s3: ['Tayyor! Do‘kondan olib keting. Kodingiz: {c}', 'Тайёр! Дўкондан олиб кетинг. Кодингиз: {c}', 'Готово! Заберите в магазине. Ваш код: {c}'],
   s4: ['Topshirildi. Xaridingiz uchun rahmat!', 'Топширилди. Харидингиз учун раҳмат!', 'Выдано. Спасибо за покупку!'],
+  new: ['Buyurtmangiz qabul qilindi. To‘lang va chekni saytda, Profil bo‘limida yuboring yoki rasmini shu yerga tashlang.\nJami: {s} so‘m\nMuddati: {h} soat', 'Буюртмангиз қабул қилинди. Тўланг ва чекни сайтда, Профил бўлимида юборинг ёки расмини шу ерга ташланг.\nЖами: {s} сўм\nМуддати: {h} соат', 'Заказ принят. Оплатите и отправьте чек на сайте в разделе «Профиль» или пришлите его фото сюда.\nИтого: {s} сом\nСрок: {h} ч.'],
+  chk: ['Chek qabul qilindi. Do‘kon to‘lovni tekshirib, tasdiqlaydi.', 'Чек қабул қилинди. Дўкон тўловни текшириб, тасдиқлайди.', 'Чек получен. Магазин проверит оплату и подтвердит её.'],
+  rad: ['Chek qabul qilinmadi. {w}\nTo‘g‘ri chekni qaytadan yuboring.', 'Чек қабул қилинмади. {w}\nТўғри чекни қайтадан юборинг.', 'Чек не принят. {w}\nОтправьте правильный чек ещё раз.'],
+  exp: ['To‘lov muddati tugadi, buyurtma bekor bo‘ldi. Xohlasangiz, qaytadan buyurtma bering. Pul o‘tkazgan bo‘lsangiz, do‘kon bilan bog‘laning', 'Тўлов муддати тугади, буюртма бекор бўлди. Хоҳласангиз, қайтадан буюртма беринг. Пул ўтказган бўлсангиз, дўкон билан боғланинг', 'Срок оплаты истёк, заказ отменён. При желании оформите его снова. Если вы уже перевели деньги, свяжитесь с магазином'],
+  which: ['Bu chek qaysi buyurtma uchun?', 'Бу чек қайси буюртма учун?', 'К какому заказу относится этот чек?'],
+  noWait: ['To‘lov kutayotgan buyurtma topilmadi. Buyurtma va cheklar saytda, Profil bo‘limida', 'Тўлов кутаётган буюртма топилмади. Буюртма ва чеклар сайтда, Профил бўлимида', 'Нет заказа, ожидающего оплаты. Заказы и чеки на сайте в разделе «Профиль»'],
+  badF: ['Bu faylni ochib bo‘lmadi. Chekni rasm yoki PDF qilib yuboring (2 MB gacha).', 'Бу файлни очиб бўлмади. Чекни расм ёки PDF қилиб юборинг (2 МБ гача).', 'Не удалось открыть файл. Пришлите чек фото или PDF (до 2 МБ).'],
+  shop: ['Do‘kondan xabar', 'Дўкондан хабар', 'Сообщение от магазина'], addr: ['Manzil: Yangi Nooqat, markaz', 'Манзил: Янги Нооқат, марказ', 'Адрес: Янги Ноокат, центр'],
   off: ['Buyurtma bekor qilindi. Savol bo‘lsa, do‘kon bilan bog‘laning', 'Буюртма бекор қилинди. Савол бўлса, дўкон билан боғланинг', 'Заказ отменён. Если есть вопросы, свяжитесь с магазином'],
 };
 const NEXT = ['To‘lovni tasdiqlash', 'Qidirishni boshlash', 'Tayyorlashni boshlash', 'Tayyor deb belgilash', 'Topshirildi'];
+
+const CHEK = 18e5; // chek hajmi, bayt (bazaning bitta yozuvi 2 MB dan oshmaydi)
+const fileType = buf => {
+  const a = new Uint8Array(buf), at = (i, s) => [...s].every((c, n) => a[i + n] === c.charCodeAt(0));
+  return a[0] === 0xff && a[1] === 0xd8 ? 'image/jpeg' : a[0] === 0x89 && at(1, 'PNG') ? 'image/png' : at(0, 'RIFF') && at(8, 'WEBP') ? 'image/webp' : at(0, '%PDF') ? 'application/pdf' : null;
+};
 
 export class Dokon extends DurableObject {
   constructor(ctx, env) {
@@ -78,6 +92,9 @@ export class Dokon extends DurableObject {
     for (const [c, d] of [['tags', '[]'], ['imgs', '[]'], ['about', '["","",""]']]) if (!cols.includes(c)) this.all(`ALTER TABLE items ADD COLUMN ${c} TEXT NOT NULL DEFAULT '${d}'`);
     if (!cols.includes('offs')) this.all('ALTER TABLE items ADD COLUMN offs TEXT'); // har turning chegirmasi; NULL bo'lsa, avvalgi umumiy chegirma ikkalasiga tegishli
     if (!this.all('PRAGMA table_info(orders)').some(c => c.name === 'kind')) { this.all("ALTER TABLE orders ADD COLUMN kind TEXT NOT NULL DEFAULT ''"); this.all('ALTER TABLE orders ADD COLUMN held INTEGER NOT NULL DEFAULT 0'); }
+    // To'lov cheki. chk: 0 yuborilmagan, 1 tekshirilmoqda, 2 rad etilgan. till: to'lov muddati (avvalgi buyurtmalarda yo'q). off: 1 admin, 2 muddat, 3 mijoz bekor qilgan
+    if (!this.all('PRAGMA table_info(orders)').some(c => c.name === 'chk')) ctx.storage.transactionSync(() => { this.all('ALTER TABLE orders ADD COLUMN chk INTEGER NOT NULL DEFAULT 0'); this.all("ALTER TABLE orders ADD COLUMN why TEXT NOT NULL DEFAULT ''"); this.all('ALTER TABLE orders ADD COLUMN till INTEGER'); });
+    this.all('CREATE TABLE IF NOT EXISTS checks(ord INTEGER PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, h TEXT NOT NULL, t INTEGER NOT NULL)'); this.all('CREATE INDEX IF NOT EXISTS checks_h ON checks(h)');
     // Turi + hajmi: narxi va qoldig'i (NULL = hisob yuritilmaydi). Avvalgi hajmlar "sepiladigan" bo'lib ko'chadi, vols jadvali zaxira bo'lib qoladi
     if (!this.one("SELECT 1 FROM sqlite_master WHERE name='vars'")) ctx.storage.transactionSync(() => {
       this.all('CREATE TABLE vars(item INTEGER NOT NULL, kind TEXT NOT NULL, ml INTEGER NOT NULL, price INTEGER NOT NULL, stock INTEGER, PRIMARY KEY(item, kind, ml))');
@@ -118,10 +135,16 @@ export class Dokon extends DurableObject {
     if (!post) {
       if (p === '/api/boshlash') return json(this.start(me));
       if (p === '/api/buyurtmalar') return json({ orders: me ? this.orders(me.id) : [] });
+      if (p.startsWith('/api/chek/')) return this.seeCheck(me, +p.slice(10));
       if (p === '/api/admin') { this.needAdmin(me); return json(this.adminData()); }
       bad('bad', 404);
     }
     if (p === '/api/admin/rasm') { this.needAdmin(me); return json({ id: this.saveImg(await this.body(req, 15e5)) }); }
+    if (p.startsWith('/api/chek/')) {
+      if (!me) bad('login', 401);
+      this.limit('c' + me.id, 10); const buf = await this.body(req, CHEK), h = hex(await crypto.subtle.digest('SHA-256', buf));
+      this.putCheck(this.waiting(me.id, +p.slice(10)), buf, h, me); return json({ orders: this.orders(me.id) });
+    }
     let b; try { b = JSON.parse(new TextDecoder().decode(await this.body(req, 2e4))); } catch (e) { if (e instanceof Err) throw e; bad('bad'); }
     if (!b || typeof b !== 'object') bad('bad');
 
@@ -134,8 +157,13 @@ export class Dokon extends DurableObject {
         return json({}, 200, { 'set-cookie': 'sid=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
       case '/api/promo': { this.limit('p' + ip, 15); const r = this.promo(b.code); return json({ code: r.code, pct: r.pct }); }
       case '/api/buyurtma': if (!me) bad('login', 401); return json(this.order(me, b));
+      case '/api/bekor': {
+        if (!me) bad('login', 401);
+        const o = this.waiting(me.id, b.n); if (o.chk === 1) bad('moved', 409); // chek yuborgan bo'lsa, faqat do'kon bekor qiladi
+        this.cancel(o, 3); this.toAdmins(`Mijoz bekor qildi: ${this.adminText({ ...o, off: 3 })}`); return json({ orders: this.orders(me.id), items: this.items() });
+      }
     }
-    if (p.startsWith('/api/admin/')) { this.needAdmin(me); if (p === '/api/admin/ilova' && !this.isSuper(me.id)) bad('noAdmin', 403); return json(this.admin(p.slice(11), b)); }
+    if (p.startsWith('/api/admin/')) { this.needAdmin(me); if (p === '/api/admin/ilova' && !this.isSuper(me.id)) bad('noAdmin', 403); return json(await this.admin(p.slice(11), b)); }
     bad('bad', 404);
   }
   needAdmin(me) { if (!this.isAdmin(me?.id)) bad('noAdmin', 403); }
@@ -187,12 +215,48 @@ export class Dokon extends DurableObject {
     if (promo) one = cut(one, promo.pct);
     if (b.sum !== one * qty) bad('price', 409); // mijoz ko'rgan narx eskirgan
     if (this.one('SELECT COUNT(*) n FROM orders WHERE uid=? AND step=-1 AND off=0', me.id).n >= 5) bad('limit', 429);
-    const o = this.one('INSERT INTO orders(uid,item,name,img,kind,ml,qty,base,one,sum,promo,held,t) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *', me.id, it.id, it.name, it.img, kind, ml, qty, it.price, one, one * qty, promo?.code ?? null, it.stock === null ? 0 : 1, Date.now());
+    const o = this.one('INSERT INTO orders(uid,item,name,img,kind,ml,qty,base,one,sum,promo,held,t,till) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *', me.id, it.id, it.name, it.img, kind, ml, qty, it.price, one, one * qty, promo?.code ?? null, it.stock === null ? 0 : 1, Date.now(), Date.now() + this.payTime());
     if (o.held) this.all('UPDATE vars SET stock=stock-? WHERE item=? AND kind=? AND ml=?', qty, it.id, kind, ml); // buyurtma berilishi bilan band qilinadi
-    this.tellAdmins(o, me);
+    this.tellAdmins(o, me); this.watch();
+    const pays = this.shop(true).pays.filter(p => p.num).map(p => `${p.name}: ${p.num}${p.who ? ` (${p.who})` : ''}`).join('\n');
+    this.tellUser(o, M.new.map(x => x.replace('{s}', o.sum).replace('{h}', Math.round(this.payTime() / 36e5)) + (pays ? '\n\n' + pays : '')));
     return { orders: this.orders(me.id), items: this.items() };
   }
-  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, kind: o.kind, ml: o.ml, qty: o.qty, was: o.base * o.qty, sum: o.sum, step: o.step, off: !!o.off, code: o.code, t: o.t }; }
+  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, kind: o.kind, ml: o.ml, qty: o.qty, was: o.base * o.qty, sum: o.sum, step: o.step, off: !!o.off, offBy: o.off, code: o.code, t: o.t, chk: o.chk, why: o.why, till: o.step < 0 ? o.till : null, ...(o.chk && this.checkInfo(o.id)) }; }
+  checkInfo(n) { const c = this.one('SELECT type,t FROM checks WHERE ord=?', n); return c && { chkT: c.t, pdf: c.type === 'application/pdf' }; }
+
+  // ---- TO'LOV CHEKI ----
+  payTime() { return (+this.env.PAY_HOURS || 24) * 36e5; }
+  waiting(uid, n) { return this.one('SELECT * FROM orders WHERE id=? AND uid=? AND step=-1 AND off=0', int(n, 1, 1e12), uid) || bad('moved', 409); }
+  seeCheck(me, n) { // chekni faqat egasi va admin ko'radi, keshda saqlanmaydi
+    const o = me && this.one('SELECT uid FROM orders WHERE id=?', int(n, 1, 1e12)), c = o && (o.uid === me.id || this.isAdmin(me.id)) && this.one('SELECT type,data FROM checks WHERE ord=?', n);
+    return c ? new Response(c.data, { headers: { 'content-type': c.type, 'cache-control': 'private,no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'inline' } }) : new Response(null, { status: 404 });
+  }
+  putCheck(o, buf, h, me) {
+    const type = fileType(buf) || bad('chekBad'), t = Date.now();
+    this.ctx.storage.transactionSync(() => {
+      this.all('INSERT INTO checks VALUES(?,?,?,?,?) ON CONFLICT(ord) DO UPDATE SET type=excluded.type, data=excluded.data, h=excluded.h, t=excluded.t', o.id, type, buf, h, t);
+      this.all("UPDATE orders SET chk=1, why='' WHERE id=?", o.id);
+    });
+    const n = { ...o, chk: 1 }, dup = this.twin(o.id), text = `🧾 Chek keldi! ${this.adminText(n, me)}\n\nBankda ${o.sum} so‘m tushganini tekshiring.${dup ? `\n⚠️ Aynan shu chek №${dup} buyurtmaga ham yuborilgan!` : ''}`;
+    for (const id of this.admins()) this.bg(this.tgFile(id, buf, type, text, this.adminKeys(n)).catch(() => this.tg('sendMessage', { chat_id: +id, text, ...this.adminKeys(n) })));
+  }
+  twin(n) { return this.one('SELECT b.ord FROM checks a JOIN checks b ON b.h=a.h AND b.ord<>a.ord WHERE a.ord=? ORDER BY b.ord LIMIT 1', n)?.ord ?? null; } // bitta chek ikki marta ishlatilganmi
+  reject(n, t, why) { // t: admin ko'rgan chek vaqti, mijoz yangisini yuborgan bo'lsa, u rad etilmaydi
+    const o = this.one('UPDATE orders SET chk=2, why=?, till=? WHERE id=? AND step=-1 AND off=0 AND chk=1 AND EXISTS(SELECT 1 FROM checks WHERE ord=orders.id AND t=?) RETURNING *', why, Date.now() + this.payTime(), int(n, 1, 1e12), int(t, 1, 1e14)) || bad('moved', 409);
+    this.tellUser(o, M.rad.map(x => x.replace('{w}', () => why))); this.watch(); return o;
+  }
+  cancel(o, by) {
+    this.all('UPDATE orders SET off=? WHERE id=?', by, o.id);
+    if (o.held) this.all('UPDATE vars SET stock=stock+? WHERE item=? AND kind=? AND ml=? AND stock IS NOT NULL', o.qty, o.item, o.kind, o.ml); // omborga qaytadi
+  }
+  watch() { // eng yaqin muddatga budilnik qo'yadi
+    const { t } = this.one('SELECT MIN(till) t FROM orders WHERE step=-1 AND off=0 AND chk<>1'); if (t) this.bg(this.ctx.storage.setAlarm(t + 1000));
+  }
+  async alarm() { // muddatida to'lanmagan buyurtma atirni band qilib turmaydi
+    for (const o of this.all('SELECT * FROM orders WHERE step=-1 AND off=0 AND chk<>1 AND till<=?', Date.now())) { this.cancel(o, 2); this.tellUser(o, M.exp); this.toAdmins(`Muddati tugadi: ${this.adminText({ ...o, off: 2 })}`); }
+    this.watch();
+  }
   orders(uid) { return this.all('SELECT * FROM orders WHERE uid=? ORDER BY id DESC LIMIT 30', uid).map(o => this.view(o)); }
   newCode() {
     for (;;) {
@@ -205,35 +269,41 @@ export class Dokon extends DurableObject {
     if (!o || o.off || o.step !== step || step > 3) bad('moved', 409);
     const code = o.code || this.newCode();
     this.all('UPDATE orders SET step=?, code=? WHERE id=?', step + 1, code, o.id);
-    this.tellUser(o, M['s' + (step + 1)], code);
+    const s = this.shop(true); this.tellUser(o, step === 2 ? M.s3.map((x, i) => `${x}\n${M.addr[i]}${s.phone ? '\n' + s.phone : ''}`) : M['s' + (step + 1)], code);
     return this.one('SELECT * FROM orders WHERE id=?', o.id);
   }
 
   // ---- ADMIN ----
-  adminOrders(tail, ...a) { return this.all('SELECT o.*, u.name who, u.uname FROM orders o JOIN users u ON u.id=o.uid ' + tail, ...a).map(o => ({ ...this.view(o), who: o.who, uname: o.uname, promo: o.promo })); }
+  adminOrders(tail, ...a) { return this.all('SELECT o.*, u.name who, u.uname FROM orders o JOIN users u ON u.id=o.uid ' + tail, ...a).map(o => ({ ...this.view(o), who: o.who, uname: o.uname, promo: o.promo, twin: o.chk ? this.twin(o.id) : null })); }
   adminData() {
     return {
-      orders: this.adminOrders('ORDER BY (o.off=1 OR o.step=4), o.id DESC LIMIT 100'),
+      orders: this.adminOrders('ORDER BY (o.off>0 OR o.step=4), (o.step=-1 AND o.chk=1) DESC, o.id DESC LIMIT 100'),
       promos: this.all('SELECT * FROM promos ORDER BY till DESC'), items: this.items(),
     };
   }
   img(id) { return id == null ? null : typeof id === 'string' && this.one('SELECT id FROM imgs WHERE id=?', id)?.id || bad('bad'); }
   saveImg(buf) {
-    const a = new Uint8Array(buf), at = (i, s) => [...s].every((c, n) => a[i + n] === c.charCodeAt(0));
-    const type = a[0] === 0xff && a[1] === 0xd8 ? 'image/jpeg' : a[0] === 0x89 && at(1, 'PNG') ? 'image/png' : at(0, 'RIFF') && at(8, 'WEBP') ? 'image/webp' : bad('img');
+    const type = fileType(buf); if (!type?.startsWith('image/')) bad('img');
     const id = rand(16);
     this.all('INSERT INTO imgs VALUES(?,?,?)', id, type, buf);
     return id;
+  }
+  async write(b) { // Telegram nomi yo'q mijozga ham bot orqali yozish mumkin
+    const o = this.one('SELECT * FROM orders WHERE id=?', int(b.n, 1, 1e12)) || bad('moved', 409), text = str(b.text, 500) || bad('noText'), l = this.one('SELECT lang FROM users WHERE id=?', o.uid)?.lang || 0;
+    const s = this.shop(true), me = [s.phone, s.tg && '@' + s.tg].filter(Boolean).join(', ');
+    try { await this.tg('sendMessage', { chat_id: o.uid, text: `💬 ${M.shop[l]} (№${o.id}):\n${text}${me ? '\n\n' + me : ''}` }); } catch { bad('noSend', 502); }
+    return {};
   }
   admin(what, b) {
     switch (what) {
       case 'kod': return { order: this.adminOrders('WHERE o.code=?', str(b.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, ''))[0] || bad('codeBad') };
       case 'keyingi': { const { id } = this.next(b.n, b.step); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', id)[0] }; }
       case 'bekor': {
-        const o = this.one('UPDATE orders SET off=1 WHERE id=? AND off=0 AND step<4 RETURNING *', int(b.n, 1, 1e12)) || bad('moved', 409);
-        if (o.held) this.all('UPDATE vars SET stock=stock+? WHERE item=? AND kind=? AND ml=? AND stock IS NOT NULL', o.qty, o.item, o.kind, o.ml); // omborga qaytadi
+        const o = this.one('SELECT * FROM orders WHERE id=? AND off=0 AND step<4', int(b.n, 1, 1e12)) || bad('moved', 409); this.cancel(o, 1);
         this.tellUser(o, M.off); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', o.id)[0] };
       }
+      case 'rad': { const { id } = this.reject(b.n, b.t, str(b.why, 200)); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', id)[0] }; }
+      case 'xabar': return this.write(b);
       case 'atir': {
         const lat = str(b.name?.[0], 60) || bad('aName'), name = JSON.stringify([lat, str(b.name[1], 60) || lat, str(b.name[2], 60) || lat]);
         const ab = [0, 1, 2].map(i => str(b.about?.[i], 1000)), about = JSON.stringify(ab.map(x => x || ab[0]));
@@ -285,8 +355,10 @@ export class Dokon extends DurableObject {
         return { app };
       }
       case 'tolov': {
-        if (!Array.isArray(b.pays) || b.pays.length > 6) bad('bad');
-        const pays = b.pays.map(p => ({ name: str(p?.name, 40) || bad('aPayBad'), num: str(p.num, 40) || bad('aPayBad'), who: str(p.who, 60) }));
+        if (!Array.isArray(b.pays) || b.pays.length > 10) bad('bad');
+        const pays = b.pays.map(p => ({ name: str(p?.name, 40) || bad('aPayBad'), num: str(p.num, 40), who: str(p.who, 60), qr: this.img(p.qr) }));
+        if (pays.some(p => !p.num && !p.qr)) bad('aPayBad'); // raqam yoki QR-kod, kamida bittasi
+        for (const { qr } of this.shop(true).pays) if (qr && !pays.some(p => p.qr === qr)) this.all('DELETE FROM imgs WHERE id=?', qr);
         this.set('shop', { ...this.get('shop'), pays, pay: str(b.pay, 600) }); return { shop: this.shop(true) };
       }
       default: bad('bad', 404);
@@ -301,6 +373,19 @@ export class Dokon extends DurableObject {
     if (!d.ok) throw new Error(`Telegram ${method}: ${d.description}`);
     return d.result;
   }
+  async tgFile(id, buf, type, caption, extra) {
+    const f = new FormData(), pic = type !== 'application/pdf'; f.set('chat_id', String(id)); f.set('caption', caption.slice(0, 1000)); f.set('reply_markup', JSON.stringify(extra.reply_markup));
+    f.set(pic ? 'photo' : 'document', new Blob([buf], { type }), pic ? 'chek.jpg' : 'chek.pdf');
+    const d = await (await fetch(`${this.env.TG_API || 'https://api.telegram.org'}/bot${String(this.env.BOT_TOKEN).trim()}/${pic ? 'sendPhoto' : 'sendDocument'}`, { method: 'POST', body: f, signal: AbortSignal.timeout(20000) })).json();
+    if (!d.ok) throw new Error('Telegram chek: ' + d.description);
+  }
+  async tgGet(file) { // Telegramdan faylni olib keladi
+    const f = await this.tg('getFile', { file_id: file }); if (f.file_size > CHEK) return null;
+    const r = await fetch(`${this.env.TG_API || 'https://api.telegram.org'}/file/bot${String(this.env.BOT_TOKEN).trim()}/${f.file_path}`, { signal: AbortSignal.timeout(20000) });
+    return r.ok ? r.arrayBuffer() : null;
+  }
+  admins() { return this.env.BOT_TOKEN ? String(this.env.ADMIN_ID || '').split(',').map(x => x.trim()).filter(Boolean) : []; }
+  toAdmins(text) { for (const id of this.admins()) this.bg(this.tg('sendMessage', { chat_id: +id, text })); }
   bg(p) { this.ctx.waitUntil(p.catch(e => console.error(e?.message))); } // xabar yetmasa ham buyurtma saqlanadi
   hookKey() { return sha('webhook:' + String(this.env.BOT_TOKEN).trim()); }
   async bot(origin) { // birinchi kirishda botni saytga o'zi ulaydi
@@ -342,17 +427,35 @@ export class Dokon extends DurableObject {
     const say = (text, extra) => this.tg('sendMessage', { chat_id: m.chat.id, text, ...extra });
     if (m.text === '/id') return say('ID: ' + m.from.id);
     const st = /^\/start ([0-9a-f]{32})$/.exec(m.text || '')?.[1];
-    if (!st) return say('Umar-Parfum: ' + (this.get('bot')?.origin || ''));
+    const file = m.photo?.length ? (m.photo.filter(p => !(p.file_size > CHEK)).at(-1) || m.photo[0]).file_id : m.document?.file_id;
+    if (file) return this.botCheck(m.from.id, file, say);
+    if (!st) { const s = this.shop(true); return say(['Umar-Parfum: ' + (this.get('bot')?.origin || ''), s.phone, s.tg && '@' + s.tg].filter(Boolean).join('\n')); }
     const h = await sha(st);
     const r = this.one('UPDATE logins SET uid=? WHERE st=? AND exp>? AND ok=0 AND (uid IS NULL OR uid=?) RETURNING *', m.from.id, h, Date.now(), m.from.id);
     if (!r) return say(M.old[0]);
     const nums = new Set([r.num]); while (nums.size < 3) nums.add(10 + pick(90));
     return say(M.ask[r.lang], { reply_markup: { inline_keyboard: [[...nums].sort((a, b) => a - b).map(n => ({ text: String(n), callback_data: `k:${st}:${n}` }))] } });
   }
+  async botCheck(uid, file, say) { // mijoz chekni saytga emas, botga tashlasa ham buyurtmasiga tushadi
+    const l = lang(this.one('SELECT lang FROM users WHERE id=?', uid)?.lang), list = this.all('SELECT * FROM orders WHERE uid=? AND step=-1 AND off=0 AND chk<>1 ORDER BY id DESC', uid);
+    if (!list.length) return say(M.noWait[l] + ': ' + (this.get('bot')?.origin || ''));
+    if (list.length === 1) return say(await this.takeCheck(uid, list[0].id, file, l));
+    this.set('chek:' + uid, file);
+    return say(M.which[l], { reply_markup: { inline_keyboard: list.map(o => [{ text: `№${o.id} ${JSON.parse(o.name)[l]}, ${o.ml} ml = ${o.sum}`, callback_data: 'c:' + o.id }]) } });
+  }
+  async takeCheck(uid, n, file, l) {
+    const buf = await this.tgGet(file); if (!buf || buf.byteLength > CHEK || !fileType(buf)) return M.badF[l];
+    const h = hex(await crypto.subtle.digest('SHA-256', buf));
+    try { this.putCheck(this.waiting(uid, n), buf, h, this.one('SELECT * FROM users WHERE id=?', uid)); } catch (e) { if (e instanceof Err) return M.noWait[l]; throw e; }
+    return `№${n}: ${M.chk[l]}`;
+  }
   async onTap(q) {
     const [kind, a, b] = String(q.data || '').split(':'), from = q.from;
     const answer = text => this.tg('answerCallbackQuery', { callback_query_id: q.id, ...(text && { text }) });
-    const edit = (text, extra) => q.message && this.tg('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text, ...extra });
+    const edit = (text, extra) => {
+      if (!q.message) return; const at = { chat_id: q.message.chat.id, message_id: q.message.message_id, ...extra };
+      return q.message.photo || q.message.document ? this.tg('editMessageCaption', { ...at, caption: text.slice(0, 1000) }) : this.tg('editMessageText', { ...at, text });
+    };
     if (kind === 'k') {
       const h = await sha(a), r = this.one('SELECT * FROM logins WHERE st=? AND uid=? AND ok=0 AND exp>?', h, from.id, Date.now());
       if (!r || r.num !== +b) {
@@ -365,9 +468,14 @@ export class Dokon extends DurableObject {
       this.bg(this.photo(from.id));
       await answer(); return edit(M.in[r.lang]);
     }
-    if (kind === 'o' && this.isAdmin(from.id)) {
+    if (kind === 'c') {
+      const file = this.get('chek:' + from.id), l = lang(this.one('SELECT lang FROM users WHERE id=?', from.id)?.lang); await answer();
+      if (!file) return edit(M.noWait[l]);
+      this.all('DELETE FROM meta WHERE k=?', 'chek:' + from.id); return edit(await this.takeCheck(from.id, +a, file, l));
+    }
+    if ((kind === 'o' || kind === 'r') && this.isAdmin(from.id)) {
       try {
-        const o = this.next(+a, +b);
+        const o = kind === 'r' ? this.reject(+a, +b, '') : this.next(+a, +b);
         await answer('✅'); return edit(this.adminText(o), this.adminKeys(o));
       } catch (e) { if (!(e instanceof Err)) throw e; return answer('Holat allaqachon o‘zgargan. Admin panelni qarang.'); }
     }
@@ -384,14 +492,13 @@ export class Dokon extends DurableObject {
     if (was) this.all('DELETE FROM imgs WHERE id=?', was);
   }
   adminText(o, u = this.one('SELECT * FROM users WHERE id=?', o.uid)) {
-    const st = o.off ? 'Bekor qilindi' : o.step < 0 ? 'To‘lov kutilmoqda' : ['To‘lov qilindi', M.s1[0], M.s2[0], 'Tayyor', 'Topshirildi'][o.step];
+    const st = o.off ? ['', 'Bekor qilindi', 'Muddati tugadi', 'Mijoz bekor qildi'][o.off] : o.step < 0 ? ['To‘lov kutilmoqda', 'Chek tekshirilmoqda', 'Chek rad etildi'][o.chk] : ['To‘lov qilindi', M.s1[0], M.s2[0], 'Tayyor', 'Topshirildi'][o.step];
     return `Buyurtma №${o.id}\n${JSON.parse(o.name)[0]}, ${o.kind ? KINDS[o.kind][0] + ', ' : ''}${o.ml} ml × ${o.qty}\nJami: ${o.sum} so‘m${o.promo ? `\nPromokod: ${o.promo}` : ''}\nMijoz: ${u.name}${u.uname ? ' @' + u.uname : ''}${o.code ? `\nKod: ${o.code}` : ''}\n\nHolati: ${st}`;
   }
-  adminKeys(o) { return { reply_markup: { inline_keyboard: o.off || o.step > 3 ? [] : [[{ text: NEXT[o.step + 1], callback_data: `o:${o.id}:${o.step}` }]] } }; }
+  adminKeys(o) { return { reply_markup: { inline_keyboard: o.off || o.step > 3 ? [] : [[{ text: NEXT[o.step + 1], callback_data: `o:${o.id}:${o.step}` }], ...(o.step < 0 && o.chk === 1 ? [[{ text: 'Chekni rad etish', callback_data: `r:${o.id}:${this.checkInfo(o.id)?.chkT}` }]] : [])] } }; }
   tellAdmins(o, me) {
-    if (!this.env.BOT_TOKEN) return;
     const left = o.held ? `\nOmborda qoldi: ${this.one('SELECT stock FROM vars WHERE item=? AND kind=? AND ml=?', o.item, o.kind, o.ml).stock} dona` : '';
-    for (const id of String(this.env.ADMIN_ID || '').split(',').map(x => x.trim()).filter(Boolean)) this.bg(this.tg('sendMessage', { chat_id: +id, text: '🛍 Yangi! ' + this.adminText(o, me) + left, ...this.adminKeys(o) }));
+    for (const id of this.admins()) this.bg(this.tg('sendMessage', { chat_id: +id, text: '🛍 Yangi! ' + this.adminText(o, me) + left, ...this.adminKeys(o) }));
   }
   tellUser(o, msg, code = '') {
     const l = this.one('SELECT lang FROM users WHERE id=?', o.uid)?.lang || 0;

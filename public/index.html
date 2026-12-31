@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Umar-Parfum">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#052418">
+<meta name="color-scheme" content="only light">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('up-mavzu')==='pushti'?'pushti':'yashil'}catch{}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@500;700;800&display=swap">
 <style>
@@ -22,7 +23,7 @@
   --hi:linear-gradient(#ffc4de,#ff83b8);--hiInk:#4d052a;--ink:#5c0a34;--field:#6a0c3c;--btn:linear-gradient(#92164f,#6a0c3c);--on:#c02f74;--line:rgba(140,100,32,.4);--road:#f3cde0;--art:radial-gradient(circle at 50% 55%,#fff 35%,#fce6ef)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:#083524;color-scheme:dark}[data-skin=pushti]{background:#b03a74}
+html{background:#083524;color-scheme:only light}[data-skin=pushti]{background:#b03a74}
 body{margin:0;color:#fff;font:500 16px/1.4 Manrope,system-ui,sans-serif;overflow-x:clip}
 #back{position:fixed;inset:0;z-index:-2;background:var(--bg)}
 #dust{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -161,8 +162,17 @@ a.main[hidden],#apkHelp[hidden]{display:none!important}
 #aItems .img{width:64px;height:64px;flex:none}
 .prow{position:relative;margin-top:12px;padding:0 0 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .prow .row input{flex:1}.prow button{width:44px;padding:0;flex:none}
-.pays{display:grid;gap:8px;margin:8px 0}
-.pays div{display:grid;gap:4px}.pays button{width:100%;overflow-wrap:anywhere}
+#say{width:min(100% - 16px,464px);max-width:none;margin:auto;padding:14px;border:1.5px solid transparent;border-radius:16px;color:var(--ink);background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box}
+#say::backdrop{background:rgba(0,0,0,.72)}#say .main{margin:0}#sayQ{display:grid;gap:6px;margin:10px 0}#say .two{margin-top:12px}
+.stepT{display:flex;align-items:center;gap:8px;margin-top:14px}.stepT i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:#fff;font:800 14px Manrope,sans-serif}
+.pays{display:grid;gap:10px;margin:10px 0}
+.pm{border:1px solid var(--line);border-radius:12px;padding:10px}
+.pm img{display:block;width:min(100%,260px);margin:8px auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:6px;padding:4px 14px;text-align:left;font-size:16px;overflow-wrap:anywhere}.cp .ic{flex:none;width:22px;height:22px}.cp small{display:block;opacity:.9}
+.chk{display:block;margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-weight:700;min-height:44px}.chk img{display:block;max-width:100%;max-height:320px;margin:0 auto 6px;border-radius:8px}
+.note{border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;background:#fff4d6;color:#5a3a00;overflow-wrap:anywhere}.note.bad{background:#fde4e4;color:#8f1520}.note.ok{background:#e2f6ea;color:#0b5a33}
+.qrow{display:flex;gap:8px;align-items:center}.qrow img{width:64px;height:64px;border-radius:8px;border:1px solid var(--line)}.prow .qrow button{width:auto;flex:1;padding:0 10px}.prow .qrow [data-a=qrx]{flex:none;width:44px;padding:0}
+#aTodo .wide{margin-top:8px}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .chips button{font-size:14px;padding:0 2px}
 #aSeas{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -329,6 +339,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <div class="row" style="margin-top:8px"><input id="aCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4XP"><button id="aFind" data-t="find"></button></div>
       </form>
       <div class="box" id="aFound" data-p="admin" hidden></div>
+      <div class="box" id="aTodo" data-p="admin" hidden></div>
       <div class="longs" data-p="admin">
         <button data-go="admin-buyurtmalar"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.5 10.5V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-t="orders"></span><b id="aNew2" hidden></b></button>
         <button data-go="admin-atirlar"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM7 10.500C7 8.500 8.500 7 10 7h4c1.500 0 3 1.500 3 3.500V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM12 11v6M9 14h6"/></svg><span data-t="perfumes"></span></button>
@@ -403,6 +414,8 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
   <button data-go="profil"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/></svg><span data-t="profile"></span></button>
   <button id="mAdmin" data-go="admin" hidden><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b id="aNew" hidden></b></i><span data-t="adminS"></span></button>
 </nav>
+<input id="chFile" type="file" accept="image/*,application/pdf" hidden><input id="qrFile" type="file" accept="image/*" hidden>
+<dialog id="say" aria-labelledby="sayT"><form method="dialog"><h2 id="sayT"></h2><div id="sayQ"></div><textarea id="sayX" rows="3" maxlength="200" data-ph="sayPh"></textarea><div class="row two"><button type="button" id="sayNo" data-t="back"></button><button type="button" class="main" id="sayOk" data-t="sendB"></button></div></form></dialog>
 <dialog id="crop" aria-labelledby="cropT"><form method="dialog"><h2 id="cropT"></h2><p class="s" data-t="cropHint"></p><canvas id="cropC"></canvas>
   <input id="cropZ" type="range" min="0" max="100" step="any" data-al="zoom"><div class="row two"><button type="button" id="cropNo" data-t="cancel"></button><button type="button" class="main" id="cropOk" data-t="done"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -494,9 +507,22 @@ const T = {
   addrS: ['Manzil', 'Манзил', 'Адрес'], adminS: ['Admin', 'Админ', 'Админ'], codeIn: ['Mijoz kodi', 'Мижоз коди', 'Код клиента'], find: ['Topish', 'Топиш', 'Найти'], codeHint: ['Mijoz bergan 6 belgili kodni shu yerga qo‘ying', 'Мижоз берган 6 белгили кодни шу ерга қўйинг', 'Вставьте сюда 6-значный код клиента'],
   codeBad: ['Bunday kodli buyurtma yo‘q', 'Бундай кодли буюртма йўқ', 'Заказа с таким кодом нет'], tapStep: ['Bajarilgan ishni bosing, mijoz profilida ham o‘zgaradi', 'Бажарилган ишни босинг, мижоз профилида ҳам ўзгаради', 'Нажимайте этап, клиент увидит его в профиле'], newOrd: ['Yangi buyurtma keldi', 'Янги буюртма келди', 'Поступил новый заказ'],
   perfumes: ['Atirlar', 'Атирлар', 'Ароматы'], payT: ['To‘lov usuli', 'Тўлов усули', 'Оплата'], shopS: ['Do‘kon', 'Дўкон', 'Магазин'], noOff: ['Chegirmasiz', 'Чегирмасиз', 'Без скидки'],
-  payHint: ['Mijoz pulni qayerga o‘tkazishini shu yerga yozing', 'Мижоз пулни қаерга ўтказишини шу ерга ёзинг', 'Укажите, куда клиент переводит деньги'],
+  payHint: ['Karta, telefon hamyon yoki QR-kod qo‘shing, 10 tagacha. Raqam yoki QR-kod, bittasi bo‘lsa ham yetadi.', 'Карта, телефон ҳамён ёки QR-код қўшинг, 10 тагача. Рақам ёки QR-код, биттаси бўлса ҳам етади.', 'Добавьте карту, кошелёк или QR-код, до 10. Достаточно номера или QR-кода.'],
   payAdd: ['+ To‘lov usuli qo‘shish', '+ Тўлов усули қўшиш', '+ Добавить способ оплаты'], payName: ['Nomi, masalan MBank', 'Номи, масалан MBank', 'Название, например MBank'], payNum: ['Raqami', 'Рақами', 'Номер'], payWho: ['Egasining ismi, ixtiyoriy', 'Эгасининг исми, ихтиёрий', 'Имя владельца, не обязательно'],
-  aPayBad: ['Har bir usulning nomi va raqamini yozing', 'Ҳар бир усулнинг номи ва рақамини ёзинг', 'Укажите название и номер каждого способа'], copiedN: ['Nusxalandi: {0}', 'Нусхаланди: {0}', 'Скопировано: {0}'],
+  aPayBad: ['Har bir usulga nom va raqam yoki QR-kod qo‘shing', 'Ҳар бир усулга ном ва рақам ёки QR-код қўшинг', 'Укажите название и номер или QR-код каждого способа'], copiedN: ['Nusxalandi: {0}', 'Нусхаланди: {0}', 'Скопировано: {0}'],
+  toPay: ['To‘lanadigan summa', 'Тўланадиган сумма', 'Сумма к оплате'], pay1: ['Pulni o‘tkazing', 'Пулни ўтказинг', 'Переведите деньги'], pay2: ['Chekni yuboring', 'Чекни юборинг', 'Отправьте чек'],
+  pay1H: ['Raqamni bosing, nusxa olinadi. Keyin bank ilovangizda o‘tkazing.', 'Рақамни босинг, нусха олинади. Кейин банк иловангизда ўтказинг.', 'Нажмите на номер, он скопируется. Затем переведите в приложении банка.'],
+  pay2H: ['To‘lovdan keyin chekning rasmini (skrinshot) yoki PDF faylini tanlang.', 'Тўловдан кейин чекнинг расмини (скриншот) ёки PDF файлини танланг.', 'После оплаты выберите скриншот чека или PDF-файл.'],
+  chSend: ['Chekni tanlash va yuborish', 'Чекни танлаш ва юбориш', 'Выбрать и отправить чек'], chAgain: ['Boshqa chek yuborish', 'Бошқа чек юбориш', 'Отправить другой чек'], chSent: ['Chek yuborildi. Do‘kon tekshirmoqda, javobi shu yerda va Telegramda chiqadi.', 'Чек юборилди. Дўкон текширмоқда, жавоби шу ерда ва Telegram’да чиқади.', 'Чек отправлен. Магазин проверяет, ответ придёт сюда и в Telegram.'],
+  chNo: ['Chek qabul qilinmadi. Qaytadan yuboring.', 'Чек қабул қилинмади. Қайтадан юборинг.', 'Чек не принят. Отправьте ещё раз.'], chOpen: ['Chekni ochish', 'Чекни очиш', 'Открыть чек'], chWait: ['Chek tekshirilmoqda', 'Чек текширилмоқда', 'Чек проверяется'], chRad: ['Chek rad etildi', 'Чек рад этилди', 'Чек отклонён'],
+  chekBad: ['Faqat rasm yoki PDF yuboring', 'Фақат расм ёки PDF юборинг', 'Отправьте изображение или PDF'], payTill: ['To‘lov muddati: {0} gacha. Keyin buyurtma o‘zi bekor bo‘ladi.', 'Тўлов муддати: {0} гача. Кейин буюртма ўзи бекор бўлади.', 'Оплатите до {0}. Затем заказ отменится сам.'],
+  offMe: ['Buyurtmani bekor qilish', 'Буюртмани бекор қилиш', 'Отменить заказ'], off2: ['To‘lov muddati tugadi', 'Тўлов муддати тугади', 'Срок оплаты истёк'], off3: ['Mijoz bekor qildi', 'Мижоз бекор қилди', 'Отменён клиентом'],
+  qr: ['QR-kod', 'QR-код', 'QR-код'], qrSave: ['QR-kodni saqlash', 'QR-кодни сақлаш', 'Сохранить QR-код'], qrH: ['Saqlang va bank ilovasida galereyadan tanlang.', 'Сақланг ва банк иловасида галереядан танланг.', 'Сохраните и выберите его из галереи в приложении банка.'], qrAdd: ['QR-kod qo‘shish', 'QR-код қўшиш', 'Добавить QR-код'], qrNew: ['QR-kodni almashtirish', 'QR-кодни алмаштириш', 'Заменить QR-код'], qrDel: ['QR-kodni o‘chirish', 'QR-кодни ўчириш', 'Удалить QR-код'],
+  chAdm: ['Bank ilovangizni ochib, {0} tushganini ko‘ring. Chek soxta bo‘lishi mumkin, faqat pulga ishoning.', 'Банк иловангизни очиб, {0} тушганини кўринг. Чек сохта бўлиши мумкин, фақат пулга ишонинг.', 'Откройте приложение банка и убедитесь, что пришло {0}. Чек можно подделать, верьте только поступлению.'],
+  chTwin: ['Diqqat! Aynan shu chek №{0} buyurtmaga ham yuborilgan.', 'Диққат! Айнан шу чек №{0} буюртмага ҳам юборилган.', 'Внимание! Этот же чек отправлен и к заказу №{0}.'], chNone: ['Chek hali yuborilmagan. Naqd to‘lagan bo‘lsa, o‘zingiz tasdiqlang.', 'Чек ҳали юборилмаган. Нақд тўлаган бўлса, ўзингиз тасдиқланг.', 'Чек ещё не отправлен. Если оплатили наличными, подтвердите сами.'],
+  radB: ['Chekni rad etish', 'Чекни рад этиш', 'Отклонить чек'], radT: ['Nima uchun rad etilmoqda?', 'Нима учун рад этилмоқда?', 'Почему чек отклонён?'], rad1: ['Pul tushmagan', 'Пул тушмаган', 'Деньги не поступили'], rad2: ['Summa kam', 'Сумма кам', 'Сумма меньше нужной'], rad3: ['Chek o‘qilmaydi', 'Чек ўқилмайди', 'Чек не читается'],
+  msgB: ['Mijozga yozish', 'Мижозга ёзиш', 'Написать клиенту'], sayPh: ['Matnni yozing', 'Матнни ёзинг', 'Введите текст'], sendB: ['Yuborish', 'Юбориш', 'Отправить'], msgOk: ['Xabar yuborildi', 'Хабар юборилди', 'Сообщение отправлено'], noText: ['Matn yozilmagan', 'Матн ёзилмаган', 'Введите текст'], noSend: ['Telegram xabarni yetkaza olmadi. Mijoz botni to‘xtatgan bo‘lishi mumkin', 'Telegram хабарни етказа олмади. Мижоз ботни тўхтатган бўлиши мумкин', 'Telegram не доставил сообщение. Возможно, клиент остановил бота'],
+  newChk: ['Yangi chek keldi!', 'Янги чек келди!', 'Пришёл новый чек!'], todoT: ['Do‘konni oxirigacha sozlang', 'Дўконни охиригача созланг', 'Завершите настройку магазина'], todoP: ['To‘lov usulini qo‘shish: hozir mijoz qayerga to‘lashni bilmaydi', 'Тўлов усулини қўшиш: ҳозир мижоз қаерга тўлашни билмайди', 'Добавить способ оплаты: сейчас клиент не знает, куда платить'], todoC: ['Telefon yoki Telegram qo‘shish: hozir mijoz bog‘lana olmaydi', 'Телефон ёки Telegram қўшиш: ҳозир мижоз боғлана олмайди', 'Добавить телефон или Telegram: сейчас клиент не может связаться'],
   payHow: ['To‘lov', 'Тўлов', 'Оплата'], payAsk: ['To‘lov uchun do‘kon bilan bog‘laning', 'Тўлов учун дўкон билан боғланинг', 'Для оплаты свяжитесь с магазином'],
   noContact: ['Hali kiritilmagan', 'Ҳали киритилмаган', 'Пока не указано'],
   st4: ['Topshirildi', 'Топширилди', 'Выдано'], do4: ['Topshirildi', 'Топширилди', 'Выдано'], offd: ['Bekor qilindi', 'Бекор қилинди', 'Отменён'],
@@ -768,26 +794,66 @@ const trackHtml = (o, tap) => `<div class="track"><svg viewBox="0 0 112 ${ny(3) 
   ${[0, 1, 2, 3].map(i => `<g class="${i < o.step || o.step === 3 ? 'done' : i === o.step ? 'cur' : ''}" transform="translate(${X[i % 2]} ${ny(i)})"><circle class="halo" r="19"/><circle class="node" r="15"/>${i < o.step || o.step === 3 ? '<path d="M-6 0l4 5 8-9"/>' : `<text y="5">${i + 1}</text>`}</g>`).join('')}</svg>
   <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${tap && i === o.step + 1 ? `<button data-next="${o.n}" data-step="${o.step}">${t('st' + i)}</button>` : t('st' + i)}</li>`).join('')}</ol></div>`;
 const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${o.kind ? t(o.kind) + ', ' : ''}${ml(o.ml)} × ${o.qty} = ${o.sum < o.was ? `<s>${som(o.was)}</s> ` : ''}<b>${som(o.sum)}</b> ${less(offPct(o.was, o.sum))}</p>`;
-const stText = o => o.off ? t('offd') : o.step < 0 ? t('waitPay') : t('st' + o.step);
+const stText = o => o.off ? t(['', 'offd', 'off2', 'off3'][o.offBy || 1]) : o.step < 0 ? t(['waitPay', 'chWait', 'chRad'][o.chk || 0]) : t('st' + o.step);
 const contacts = () => [
   shop.phone && `<a href="tel:${esc(shop.phone.replace(/[^\d+]/g, ''))}">${esc(shop.phone)}</a>`,
   shop.tg && `<a href="https://t.me/${esc(shop.tg)}" target="_blank" rel="noopener">Telegram: @${esc(shop.tg)}</a>`].filter(Boolean).join('') || `<p>${t('noContact')}</p>`;
-const payHtml = () => (shop.pays?.length ? `<div class="pays">${shop.pays.map(p => `<div><span><b>${esc(p.name)}</b>${p.who ? ' · ' + esc(p.who) : ''}</span><button data-copy="${esc(p.num)}">${esc(p.num)}</button></div>`).join('')}</div><small>${t('tapCopy')}</small>` : '')
+const COPY = '<svg class="ic" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM15 8V3H4v13h5"/></svg>';
+const cpBtn = (val, text) => `<button class="cp" data-copy="${esc(val)}"><span>${text}</span>${COPY}</button>`;
+const payHtml = o => cpBtn(o.sum, `<small>${t('toPay')}</small><b>${som(o.sum)}</b>`) + (shop.pays?.length ? `<div class="pays">${shop.pays.map(p => `<div class="pm"><b>${esc(p.name)}</b>${p.who ? `<br><small>${esc(p.who)}</small>` : ''}${p.num ? cpBtn(p.num, esc(p.num)) : ''}${p.qr ? `<details${p.num ? '' : ' open'}><summary>${t('qr')}</summary><img src="/rasm/${esc(p.qr)}" alt="${t('qr')}: ${esc(p.name)}" loading="lazy"><button class="wide" data-qr="${esc(p.qr)}" data-name="${esc(p.name)}">${t('qrSave')}</button><small>${t('qrH')}</small></details>` : ''}</div>`).join('')}</div>` : '')
   + (shop.pay || !shop.pays?.length ? `<p class="pre">${esc(shop.pay || t('payAsk'))}</p>` : '');
+const when = ms => { const d = new Date(ms + KG), z = x => String(x).padStart(2, '0'); return `${z(d.getUTCDate())}.${z(d.getUTCMonth() + 1)} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; };
+const seeChk = o => `<a class="chk" href="/api/chek/${o.n}?v=${o.chkT}" target="_blank" rel="noopener">${o.pdf ? '' : `<img src="/api/chek/${o.n}?v=${o.chkT}" alt="">`}${t('chOpen')}${o.pdf ? ' (PDF)' : ''}</a>`;
+// To'lov kutayotgan buyurtma: 1) pul o'tkazish, 2) chek yuborish
+const unpaid = o => o.chk === 1 ? `<p class="note ok">${t('chSent')}</p>${seeChk(o)}<button class="wide" data-chek="${o.n}">${t('chAgain')}</button>${shop.phone || shop.tg ? `<div class="links">${contacts()}</div>` : ''}`
+  : `${o.chk === 2 ? `<p class="note bad">${t('chNo')}${o.why ? '<br>' + esc(o.why) : ''}</p>` : ''}<h2 class="stepT"><i>1</i>${t('pay1')}</h2><small>${t('pay1H')}</small>${payHtml(o)}
+  ${'chk' in o ? `<h2 class="stepT"><i>2</i>${t('pay2')}</h2><small>${t('pay2H')}</small><button class="main" style="margin-top:8px" data-chek="${o.n}">${t('chSend')}</button>` : ''}
+  ${o.till ? `<p class="note">${t('payTill', when(o.till))}</p>` : ''}<p class="s" style="margin-top:8px">${t('codeLater')}</p>${shop.phone || shop.tg ? `<div class="links">${contacts()}</div>` : ''}${'chk' in o ? `<button class="wide" data-cancel="${o.n}">${t('offMe')}</button>` : ''}`;
 const drawOrders = () => {
   $('myOrders').innerHTML = `<div class="box"><h2>${t('mine')}</h2>${orders.length ? '' : `<p class="s">${t('noOrders')}</p>`}</div>` + orders.map(o => `<article class="box">
     <div class="item"><div class="img small">${pic(o.img, o.name[L])}</div><div>${orderInfo(o)}${o.off || o.step < 0 || o.step > 3 ? `<p class="s wait">${stText(o)}</p>` : ''}</div></div>
-    ${o.off || o.step > 3 ? '' : trackHtml(o)}
+    ${o.off || o.step > 3 || o.step < 0 ? '' : trackHtml(o)}
     ${o.off || o.step > 3 ? '' : o.code ? `<h2>${t('code')}</h2><button class="code" data-code="${esc(o.code)}">${esc(o.code)}</button><small>${t('tapCopy')}</small>`
-      : `<h2>${t('payHow')}</h2>${payHtml()}<div class="links">${contacts()}</div><p class="s" style="margin-top:8px">${t('codeLater')}</p>`}</article>`).join('');
+      : unpaid(o)}
+    ${!o.off && o.step < 0 ? trackHtml(o) : ''}</article>`).join('');
   if (view === 'profil' && me) flow('myOrders', orders);
 };
 // Chiziqni avvalgi holatdan yangisiga oqizib to'ldiradi
 const flow = (box, list) => requestAnimationFrame(() => requestAnimationFrame(() => $(box).querySelectorAll('.r1').forEach(p => { const o = list.find(x => x.n === +p.dataset.n); if (o) { p.style.strokeDashoffset = 3 - fill(o.step); o.shown = o.step; } })));
 $('myOrders').onclick = async e => {
-  const c = e.target.dataset.code, n = e.target.dataset.copy; if (!c && !n) return;
+  const b = e.target.closest('button'), c = b?.dataset.code; let n = b?.dataset.copy; if (!b) return;
+  if (b.dataset.qr) return busy(b, () => saveQr(b.dataset.qr, b.dataset.name));
+  if (b.dataset.chek) { chFor = +b.dataset.chek; return $('chFile').click(); }
+  if (b.dataset.cancel) return twice(b, async () => { const d = await api('bekor', { n: +b.dataset.cancel }); takeOrders(d.orders); setItems(d.items); drawCards(); drawOrders(); toast(t('offd')); });
+  if (n && /^[\d\s+-]+$/.test(n)) n = n.replace(/[\s-]/g, ''); // bank ilovasi bo'sh joysiz raqam kutadi
+  if (!c && !n) return;
   try { await navigator.clipboard.writeText(c || n); toast(c ? t('copied', c) : t('copiedN', n)); }
   catch { toast(c ? t('noCopy', c) : n); }
+};
+
+// Chek: rasm kichraytiriladi, PDF o'z holicha ketadi
+let chFor = 0;
+const shrink = async f => {
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { if (f.size > 18e5) throw { err: 'big' }; return f; }
+  let im; try { im = await createImageBitmap(f); } catch { throw { err: 'chekBad' }; }
+  const q = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); im.close();
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', .85)) || (() => { throw { err: 'chekBad' }; })();
+};
+$('chFile').onchange = () => {
+  const f = $('chFile').files[0], n = chFor; if (!f) return;
+  const b = document.querySelector(`[data-chek="${n}"]`) || $('chFile');
+  busy(b, async () => {
+    try { takeOrders((await api('chek/' + n, await shrink(f), true)).orders); toast(t('chSent')); }
+    catch (x) { if (x.err === 'moved') takeOrders((await api('buyurtmalar')).orders); throw x; }
+    finally { $('chFile').value = ''; drawOrders(); }
+  });
+};
+const saveQr = async (id, name) => {
+  const r = await fetch('/rasm/' + id); if (!r.ok) throw { err: 'server' };
+  const blob = await r.blob(), f = new File([blob], `QR ${name.replace(/[^\p{L}\p{N} -]/gu, '') || 'kod'}.${blob.type === 'image/png' ? 'png' : 'jpg'}`, { type: blob.type });
+  if (ios && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} return; } // iPhone'da "Rasmni saqlash" shu yerda chiqadi
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); toast(t('saved'));
 };
 
 // PROFIL
@@ -868,7 +934,7 @@ const setFound = o => { if (o) { o.shown = found?.n === o.n ? found.shown : o.st
 const drawFound = () => {
   const o = found; $('aFound').hidden = !o || page !== 'admin'; if (!o) return;
   $('aFound').innerHTML = `<div class="item"><div class="img small">${pic(o.img, o.name[L])}</div><div>${orderInfo(o)}<p class="s">${esc(o.who)} · ${t('code')}: <b>${esc(o.code)}</b></p>${o.off || o.step > 3 ? `<p class="s wait">${stText(o)}</p>` : ''}</div></div>`
-    + (o.off || o.step > 3 ? '' : `${o.step < 3 ? `<p class="s" style="margin-top:10px">${t('tapStep')}</p>` : ''}${trackHtml(o, true)}${o.step === 3 ? `<button class="main" data-next="${o.n}" data-step="3">${t('do4')}</button>` : ''}<button class="wide" data-off="${o.n}">${t('cancel')}</button>`);
+    + (o.off || o.step > 3 ? '' : `${o.step < 3 ? `<p class="s" style="margin-top:10px">${t('tapStep')}</p>` : ''}${trackHtml(o, true)}${o.step === 3 ? `<button class="main" data-next="${o.n}" data-step="3">${t('do4')}</button>` : ''}<button class="wide" data-msg="${o.n}">${t('msgB')}</button><button class="wide" data-off="${o.n}">${t('cancel')}</button>`);
   flow('aFound', [o]);
 };
 const findCode = () => busy($('aFind'), async () => {
@@ -876,26 +942,34 @@ const findCode = () => busy($('aFind'), async () => {
 });
 $('aCodeForm').onsubmit = e => { e.preventDefault(); findCode(); };
 $('aCode').oninput = () => { if ($('aCode').value.replace(/[^a-z0-9]/gi, '').length === 6) findCode(); }; // qo'yilishi bilan o'zi topadi
-let seen = null; // yangi buyurtma kelsa, admin qaysi sahifada bo'lsa ham bilib turadi
+let seenChk = 0, seen = null; // yangi buyurtma kelsa, admin qaysi sahifada bo'lsa ham bilib turadi
 const takeAdmin = d => {
   aData = d;
   if (d.items && JSON.stringify(d.items) !== raw) { setItems(d.items); drawCards(); drawItems(); if (view === 'buyurtma') drawOrder(); }
   const o = d.order || found && d.orders.find(x => x.n === found.n);
   if (o && found?.n === o.n && (o.step !== found.step || o.off !== found.off)) setFound(o);
   const fresh = d.orders.filter(x => !x.off && x.step < 0), top = Math.max(0, ...d.orders.map(x => x.n));
-  if (seen !== null && fresh.some(x => x.n > seen)) toast(t('newOrd'));
+  const sent = d.orders.filter(x => !x.off && x.step < 0 && x.chk === 1).map(x => x.chkT), last = Math.max(0, ...sent);
+  if (seen !== null && last > seenChk) toast(t('newChk')); else if (seen !== null && fresh.some(x => x.n > seen)) toast(t('newOrd'));
+  seenChk = Math.max(seenChk, last);
   seen = Math.max(seen ?? 0, top);
   for (const k of ['aNew', 'aNew2']) { $(k).hidden = !fresh.length; $(k).textContent = fresh.length; }
 };
 const drawAOrders = () => { const h = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
   <p class="s">${esc(o.who)}${o.uname ? ` · <a href="https://t.me/${esc(o.uname)}" target="_blank" rel="noopener">@${esc(o.uname)}</a>` : ''}${o.promo ? ' · ' + esc(o.promo) : ''}</p>
   <p class="s">${t('status')}: <b>${stText(o)}</b>${o.code ? ` · ${t('code')}: <b>${esc(o.code)}</b>` : ''}</p>
-  ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}">${t('do' + (o.step + 1))}</button><button data-off="${o.n}">${t('cancel')}</button></div>`}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`; if ($('aOrders').seen !== h) $('aOrders').innerHTML = $('aOrders').seen = h; }; // o'zgarmasa qayta chizilmaydi: "Rostdanmi?" holati yo'qolmaydi
+  ${o.twin && !o.off ? `<p class="note bad">${t('chTwin', o.twin)}</p>` : ''}${o.why && o.chk === 2 && !o.off ? `<p class="s">${esc(o.why)}</p>` : ''}
+  ${o.chk && !o.off && o.step < 1 ? seeChk(o) : ''}${o.off || o.step >= 0 ? '' : `<p class="note${o.chk === 1 ? ' ok' : ''}">${o.chk === 1 ? t('chAdm', som(o.sum)) : t('chNone')}</p>`}
+  ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}"${o.step < 0 && o.chk !== 1 ? ' data-ask="1"' : ''}>${t('do' + (o.step + 1))}</button>${o.step < 0 && o.chk === 1 ? `<button data-rad="${o.n}" data-at="${o.chkT}">${t('radB')}</button>` : `<button data-off="${o.n}">${t('cancel')}</button>`}</div>`}
+  ${o.off && o.offBy !== 1 || o.step > 3 ? '' : `<button class="wide" data-msg="${o.n}">${t('msgB')}</button>`}${!o.off && o.step < 0 && o.chk === 1 ? `<button class="wide" data-off="${o.n}">${t('cancel')}</button>` : ''}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`; if ($('aOrders').seen !== h) $('aOrders').innerHTML = $('aOrders').seen = h; }; // o'zgarmasa qayta chizilmaydi: "Rostdanmi?" holati yo'qolmaydi
 const drawPromos = () => $('aPromos').innerHTML = aData.promos.map(p => `<div class="row arow"><span><b>${esc(p.code)}</b> −${p.pct}%<br><small>${clock() > p.till ? t('pOld') : until(p.till)}</small></span><button data-del="${esc(p.code)}">${t('del')}</button></div>`).join('');
 const drawAAds = () => $('aAds').innerHTML = ads.map(a => `<div class="row arow"><div class="img thumb">${pic(a.img, t('ad'))}</div><button data-del="${a.id}">${t('del')}</button></div>`).join('');
 const drawAShop = () => { $('aPhone').value = shop.phone || ''; $('aTg').value = shop.tg || ''; };
 const drawAApp = () => { for (const [id, k] of [['swOn', 'on'], ['swApk', 'apk']]) { $(id).classList.toggle('on', !!app[k]); $(id).setAttribute('aria-checked', !!app[k]); } $('lgA').src = $('lgB').src = icon(); $('lgDel').hidden = !app.logo; };
-const payRow = (p = {}) => `<div class="prow"><div class="row"><input data-f="name" maxlength="40" value="${esc(p.name)}" placeholder="${t('payName')}" aria-label="${t('payName')}"><button type="button" aria-label="${t('del')}">✕</button></div><input data-f="num" maxlength="40" value="${esc(p.num)}" placeholder="${t('payNum')}" aria-label="${t('payNum')}"><input data-f="who" maxlength="60" value="${esc(p.who)}" placeholder="${t('payWho')}" aria-label="${t('payWho')}"></div>`;
+const qrRow = id => `${id ? `<img src="/rasm/${esc(id)}" alt="${t('qr')}">` : ''}<button type="button" data-a="qr">${t(id ? 'qrNew' : 'qrAdd')}</button>${id ? `<button type="button" data-a="qrx" aria-label="${t('qrDel')}">✕</button>` : ''}`;
+const payRow = (p = {}) => `<div class="prow" data-qr="${esc(p.qr || '')}"><div class="row"><input data-f="name" maxlength="40" value="${esc(p.name)}" placeholder="${t('payName')}" aria-label="${t('payName')}"><button type="button" data-a="x" aria-label="${t('del')}">✕</button></div><input data-f="num" maxlength="40" value="${esc(p.num)}" placeholder="${t('payNum')}" aria-label="${t('payNum')}"><input data-f="who" maxlength="60" value="${esc(p.who)}" placeholder="${t('payWho')}" aria-label="${t('payWho')}"><div class="qrow">${qrRow(p.qr)}</div></div>`;
+const drawTodo = () => { const no = !shop.pays?.length && !shop.pay, nc = !shop.phone && !shop.tg; $('aTodo').hidden = page !== 'admin' || !no && !nc; $('aTodo').innerHTML = `<h2>${t('todoT')}</h2>${no ? `<button class="wide" data-to="admin-tolov">${t('todoP')}</button>` : ''}${nc ? `<button class="wide" data-to="admin-dokon">${t('todoC')}</button>` : ''}`; };
+$('aTodo').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.to); };
 const drawAPay = () => { $('aPays').innerHTML = (shop.pays?.length ? shop.pays : [{}]).map(payRow).join(''); $('aPay').value = shop.pay || ''; };
 document.querySelectorAll('.kbox [data-k]').forEach(i => i.innerHTML = kic(i.dataset.k));
 const rowsOf = k => document.querySelector(`[data-rows=${k}]`);
@@ -913,7 +987,7 @@ const drawItem = () => {
   for (const k of KIND) { const o = it && firstV(it, k) ? it.off[k] : null; $('aPct_' + k).value = o?.pct || ''; $('aTill_' + k).value = dayOf(o?.to); } $('aDel').hidden = !it;
 };
 const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${t(kindOf(v))}, ${ml(mlOf(v))} – ${som(p)}${i.left[v] == null ? '' : ` · <b>${i.left[v] ? t('left', i.left[v]) : t('sold')}</b>`}`).join('<br>')}</small><br><small>${KIND.filter(k => live(i, k) && firstV(i, k)).map(k => `${t(k)}: −${i.off[k].pct}%, ${until(i.off[k].to)}`).join('<br>') || t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
-const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAApp(); drawAPay(); drawItems(); drawItem(); drawFound(); };
+const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAApp(); drawAPay(); drawItems(); drawItem(); drawFound(); drawTodo(); };
 const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT', 'admin-ilova': 'appS' };
 const openAdmin = async () => {
   if (page === 'admin-ilova' && !boss) page = 'admin';
@@ -929,20 +1003,38 @@ const openAdmin = async () => {
 $('aBack').onclick = () => go(page === 'admin-atir' ? 'admin-atirlar' : 'admin');
 $('aNewItem').onclick = () => { aId = 0; go('admin-atir'); };
 $('aItems').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { aId = +b.dataset.id; go('admin-atir'); } };
-$('aPayMore').onclick = () => { if ($('aPays').children.length < 6) { $('aPays').insertAdjacentHTML('beforeend', payRow()); $('aPays').lastElementChild.querySelector('input').focus(); } };
-$('aPays').onclick = e => { if (e.target.matches('button')) e.target.closest('.prow').remove(); };
+$('aPayMore').onclick = () => { if ($('aPays').children.length < 10) { $('aPays').insertAdjacentHTML('beforeend', payRow()); $('aPays').lastElementChild.querySelector('input').focus(); } };
+let qrAt = null;
+const setQr = (row, id) => { row.dataset.qr = id; row.querySelector('.qrow').innerHTML = qrRow(id); };
+$('aPays').onclick = e => {
+  const b = e.target.closest('button'), row = b?.closest('.prow'), a = b?.dataset.a; if (!b) return;
+  if (a === 'x') row.remove(); else if (a === 'qrx') setQr(row, ''); else { qrAt = row; $('qrFile').click(); }
+};
+$('qrFile').onchange = () => { const f = $('qrFile').files[0], row = qrAt; if (f) busy(row.querySelector('[data-a=qr]'), async () => { try { const b = await crop(f, 1, 900); if (b) setQr(row, await send(b)); } finally { $('qrFile').value = ''; } }); };
 $('aPayForm').onsubmit = e => {
   e.preventDefault();
   busy($('aPaySave'), async () => {
-    const pays = [...$('aPays').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.value.trim()]))).filter(p => p.name || p.num || p.who);
-    shop = (await adm('tolov', { pays, pay: $('aPay').value })).shop; drawAPay(); drawOrders(); toast(t('saved'));
+    const pays = [...$('aPays').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.value.trim()]).concat([['qr', r.dataset.qr || null]]))).filter(p => p.name || p.num || p.who || p.qr);
+    shop = (await adm('tolov', { pays, pay: $('aPay').value })).shop; drawAPay(); drawTodo(); drawOrders(); toast(t('saved'));
   });
 };
 // Muhim tugma: ikkinchi bosishda ishlaydi
 const twice = (b, f) => { if (b.dataset.sure) return busy(b, f); const x = b.textContent; b.dataset.sure = 1; b.textContent = t('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = x; } }, 3500); };
+// Matn so'raydigan oyna: chekni rad etish sababi yoki mijozga xabar
+const say = (title, quick, max, done) => {
+  const d = $('say'); $('sayT').textContent = t(title); $('sayX').value = ''; $('sayX').maxLength = max;
+  $('sayQ').hidden = !quick.length; $('sayQ').innerHTML = quick.map(k => `<button type="button">${t(k)}</button>`).join('');
+  $('sayQ').onclick = e => { if (e.target.matches('button')) $('sayX').value = e.target.textContent; };
+  $('sayNo').onclick = () => d.close();
+  $('sayOk').onclick = () => busy($('sayOk'), async () => { const x = $('sayX').value.trim(); if (!x) throw { err: 'noText' }; try { await done(x); } finally { d.close(); } });
+  d.showModal();
+};
 $('aOrders').onclick = $('aFound').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const run = f => async () => { try { takeAdmin(await f()); toast(t('saved')); } catch (x) { if (x.err === 'moved') takeAdmin(await api('admin')); throw x; } finally { drawAOrders(); } };
+  if (b.dataset.msg) return say('msgB', [], 500, async text => { await adm('xabar', { n: +b.dataset.msg, text }); toast(t('msgOk')); });
+  if (b.dataset.rad) return say('radT', ['rad1', 'rad2', 'rad3'], 200, why => run(() => adm('rad', { n: +b.dataset.rad, t: +b.dataset.at, why }))());
+  if (b.dataset.ask) return twice(b, run(() => adm('keyingi', { n: +b.dataset.next, step: +b.dataset.step })));
   if (b.dataset.next) busy(b, run(() => adm('keyingi', { n: +b.dataset.next, step: +b.dataset.step })));
   else twice(b, run(() => adm('bekor', { n: +b.dataset.off })));
 };
@@ -1070,7 +1162,7 @@ addEventListener('hashchange', show);
 const refresh = async () => {
   if (document.hidden || !me) return;
   try {
-    if (view === 'profil') { const d = (await api('buyurtmalar')).orders, key = x => JSON.stringify(x.map(o => [o.n, o.step, o.off])); if (key(d) !== key(orders)) { takeOrders(d); drawOrders(); } }
+    if (view === 'profil') { const d = (await api('buyurtmalar')).orders, key = x => JSON.stringify(x.map(o => [o.n, o.step, o.off, o.chk, o.chkT, o.why, o.till])); if (key(d) !== key(orders)) { takeOrders(d); if (!document.querySelector('#myOrders [data-sure],#myOrders :disabled')) drawOrders(); } }
     if (admin && !document.querySelector('#aOrders :disabled,#aFound :disabled,#aOrders [data-sure],#aFound [data-sure]')) { const d = await api('admin'), same = JSON.stringify(d.orders) === JSON.stringify(aData.orders); takeAdmin(d); if (!same) drawAOrders(); }
   } catch {}
 };
