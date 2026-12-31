@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Umar-Parfum</title>
-<meta name="claude:search" content="Atir do‘koni ilovasining kulrang karobkali maketi. Uchta oyna bor: katalog, buyurtma va profil. Atir qidiriladi, hajm tanlanadi, narx hisobi ko‘riladi. Ma’lumotlar namuna. Perfume shop wireframe.">
+<meta name="claude:search" content="Atir do‘koni ilovasining kulrang karobkali maketi. Oynalari: katalog, buyurtma, profil va admin panel. Atir qidiriladi, hajm tanlanadi, narx hisobi ko‘riladi. Ma’lumotlar namuna. Perfume shop wireframe.">
 <style>
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:#ddd;color:#222;font:16px/1.4 system-ui,sans-serif;color-scheme:light}
 main,.menu{max-width:480px;margin:0 auto}
 main{background:#fff;min-height:100vh;padding:12px 12px 92px}
-button,input{font:inherit;color:inherit;border:1px solid #777;border-radius:0;background:#eee;min-height:44px}
+button,input,select{font:inherit;color:inherit;border:1px solid #777;border-radius:0;background:#eee;min-height:44px}
 button{cursor:pointer;padding:0 8px}
-button:focus-visible,input:focus-visible{outline:3px solid #222;outline-offset:1px}
-input{width:100%;background:#fff;padding:0 12px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #222;outline-offset:1px}
+input,select{width:100%;background:#fff;padding:0 12px}
 h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:16px}
 small,.s{font-size:14px;color:#555}
 .on{background:#555;color:#fff}
@@ -38,8 +38,8 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
 .cols>div{flex:1 1 0;display:grid;gap:10px}
 .card{border:1px solid #999;padding:7px;display:grid;gap:8px}
 .card h2{overflow-wrap:anywhere}
-.vol{display:flex;gap:4px}
-.vol button{flex:1;padding:0;font-size:14px;white-space:nowrap}
+.vol{display:flex;flex-wrap:wrap;gap:4px}
+.vol button{flex:1 0 44px;padding:0;font-size:14px;white-space:nowrap}
 .price b{display:block;font-size:18px}
 .price s,.price span{font-size:14px;color:#555;margin-right:6px}
 .card .main{font-size:14px;padding:0 2px}
@@ -54,7 +54,6 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
 .line span:last-child{text-align:right;white-space:nowrap}
 #promoForm button{flex:none;padding:0 14px}
 #promoMsg{margin-top:8px}
-#graph svg{display:block;width:100%;height:150px;margin-top:8px}
 .code{letter-spacing:3px;font-weight:700;font-size:18px;width:100%;margin-top:8px}
 .empty{text-align:center;padding:80px 0;display:grid;gap:16px}
 
@@ -67,6 +66,7 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
 
 .menu{position:fixed;inset:auto 0 0;display:flex;background:#fff;border-top:1px solid #777;z-index:2}
 .menu button{flex:1;min-height:60px;border:0;border-right:1px solid #ccc}
+.arow{margin-top:8px}.arow>b{width:52px;flex:none}.arow button{flex:none;font-size:14px}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(90%,440px);background:#333;color:#fff;padding:12px;font-size:14px;text-align:center;z-index:3}
 </style>
 </head>
@@ -94,7 +94,8 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
         <div class="img">rasm</div>
         <div>
           <h2 id="oName"></h2>
-          <p class="s" id="oVol"></p>
+          <p class="s">Hajmni tanlang:</p>
+          <div class="vol" id="oVol" style="margin-top:4px"></div>
           <div class="row qty">
             <button id="minus" aria-label="Kamaytirish">−</button><b id="oQty" aria-live="polite"></b><button id="plus" aria-label="Ko‘paytirish">+</button>
           </div>
@@ -106,7 +107,6 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
         <div class="row" style="margin-top:8px"><input id="promo" autocomplete="off" autocapitalize="characters" aria-label="Promokod"><button>Qo‘llash</button></div>
         <p class="s" id="promoMsg" aria-live="polite">Sinash uchun namuna kodlar: NAMUNA10 (ishlaydi), ESKI20 (eskirgan)</p>
       </form>
-      <div class="box"><h2>Narx grafigi (namuna)</h2><div id="graph"></div></div>
       <div class="box"><h2>Tovar kodi</h2><button class="code" id="code"></button><small>Bossangiz, nusxalanadi</small></div>
       <button class="main" id="send" style="margin-top:12px">Buyurtma berish</button>
     </div>
@@ -127,9 +127,25 @@ hr{border:0;border-top:1px solid #999;margin:0 0 12px}
       <p>O‘sh viloyati, Nooqat tumani, Yangi Nooqat, markaz</p>
       <h2>Aloqa</h2>
       <p>Telefon va Telegram: hali kiritilmagan</p>
+      <h2>Do‘kon egasi uchun</h2>
+      <div class="row"><button data-go="admin">Admin panel</button></div>
       <button class="main" id="logout" style="margin-top:16px">Chiqish</button>
     </div>
     <button class="main" id="login" style="margin-top:16px">Telegram orqali kirish</button>
+  </section>
+
+  <section id="v-admin" hidden>
+    <div class="row"><h1>Admin panel (namuna)</h1><button data-go="profil">Orqaga</button></div>
+    <div class="box">
+      <label for="aItem"><b>Atir</b></label>
+      <select id="aItem" style="margin-top:8px"></select>
+    </div>
+    <div class="box"><h2>Har hajmning o‘z narxi (so‘m)</h2><div id="aRows"></div></div>
+    <form class="box" id="aForm">
+      <h2>Yangi hajm qo‘shish</h2>
+      <div class="row arow"><input id="aMl" inputmode="numeric" placeholder="Hajm, ml" aria-label="Hajm, ml"><input id="aSom" inputmode="numeric" placeholder="Narx, so‘m" aria-label="Narx, so‘m"></div>
+      <button class="main" style="margin-top:8px">Qo‘shish</button>
+    </form>
   </section>
 </main>
 
@@ -145,20 +161,19 @@ const DAY = 864e5;
 const dayEnd = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.setHours(23, 59, 59, 999); };
 
 // NAMUNA ma'lumot. 3-bosqichda bazadan keladi.
-// vol: hajm (ml) -> narx (so'm). off: chegirma (%, boshlangan kun, tugash vaqti).
-// old: avvalgi narxlar [necha kun oldin, hozirgi asl narxga nisbati].
+// vol: hajm (ml) -> narx (so'm), har hajmning o'z narxi bor. off: chegirma (%, boshlangan kun, tugash vaqti).
 const off = (pct, began, ends) => ({ pct, from: Date.now() - began * DAY, to: dayEnd(ends) });
 const items = [
-  { name: 'Namuna: Atirgul',     code: 'K7M4XP', ratio: '3/4', vol: { 3: 250, 6: 450, 12: 800 },  off: off(20, 5, 9),  old: [[90, .9], [40, 1]] },
-  { name: 'Namuna: Ud',          code: 'R3T9WA', ratio: '1/1', vol: { 3: 400, 6: 750, 12: 1400 }, old: [[80, .8], [30, 1]] },
-  { name: 'Namuna: Mushk',       code: 'H8N2QC', ratio: '1/1', vol: { 3: 200, 6: 380, 12: 700 },  off: off(15, 3, 4),  old: [[60, 1]] },
+  { name: 'Namuna: Atirgul',     code: 'K7M4XP', ratio: '3/4', vol: { 3: 250, 6: 450, 12: 800 },  off: off(20, 5, 9) },
+  { name: 'Namuna: Ud',          code: 'R3T9WA', ratio: '1/1', vol: { 3: 400, 6: 750, 12: 1400 } },
+  { name: 'Namuna: Mushk',       code: 'H8N2QC', ratio: '1/1', vol: { 3: 200, 6: 380, 12: 700 },  off: off(15, 3, 4) },
   { name: 'Namuna: Yasmin',      code: 'D5V7LE', ratio: '3/4', vol: { 3: 220, 6: 400, 12: 750 } },
-  { name: 'Namuna: Sandal',      code: 'B9F4GY', ratio: '4/3', vol: { 6: 500, 12: 950 },          off: off(10, 8, 14), old: [[70, 1.1], [35, 1]] },
+  { name: 'Namuna: Sandal',      code: 'B9F4GY', ratio: '4/3', vol: { 6: 500, 12: 950 },          off: off(10, 8, 14) },
   { name: 'Namuna: Vanil',       code: 'P2J6ZT', ratio: '1/1', vol: { 3: 180, 6: 340, 12: 620 } },
-  { name: 'Namuna: Anbar',       code: 'W4C8KN', ratio: '3/4', vol: { 3: 350, 6: 650, 12: 1200 }, old: [[50, .9], [20, 1]] },
-  { name: 'Namuna: Limon gul',   code: 'X6A3RH', ratio: '4/3', vol: { 3: 190, 6: 360 },           off: off(25, 2, 2),  old: [[45, 1]] },
+  { name: 'Namuna: Anbar',       code: 'W4C8KN', ratio: '3/4', vol: { 3: 350, 6: 650, 12: 1200 } },
+  { name: 'Namuna: Limon gul',   code: 'X6A3RH', ratio: '4/3', vol: { 3: 190, 6: 360 },           off: off(25, 2, 2) },
   { name: 'Namuna: Binafsha',    code: 'M9E5DV', ratio: '1/1', vol: { 3: 210, 6: 390, 12: 720 } },
-  { name: 'Namuna: Tungi gul',   code: 'T7Y2BF', ratio: '3/4', vol: { 3: 280, 6: 520, 12: 980 },  off: off(30, 6, 20), old: [[65, 1]] },
+  { name: 'Namuna: Tungi gul',   code: 'T7Y2BF', ratio: '3/4', vol: { 3: 280, 6: 520, 12: 980 },  off: off(30, 6, 20) },
   { name: 'Namuna: Dengiz',      code: 'G4L8SJ', ratio: '1/1', vol: { 6: 420, 12: 800 } },
   { name: 'Namuna: Za’faron',    code: 'Q5U9NX', ratio: '4/3', vol: { 3: 450, 6: 850, 12: 1600 } },
 ];
@@ -187,10 +202,11 @@ const priceHtml = it => {
     ? `<s>${som(p)}</s><span>−${it.off.pct}%</span><b>${som(now(it, it.pick))}</b><span>${date(it.off.to)}gacha</span>`
     : `<b>${som(p)}</b>`;
 };
+const volHtml = (it, on) => Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}">${v} ml</button>`).join('');
 const cardHtml = (it, i) => `<article class="card" data-i="${i}">
   <div class="img" style="aspect-ratio:${it.ratio}">rasm ${it.ratio.replace('/', ':')}</div>
   <h2>${it.name}</h2>
-  <div class="vol">${Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === it.pick}" class="${v === it.pick ? 'on' : ''}">${v} ml</button>`).join('')}</div>
+  <div class="vol">${volHtml(it, it.pick)}</div>
   <div class="price">${priceHtml(it)}</div>
   <button class="main" data-buy>Buyurtma berish</button></article>`;
 const drawCards = () => {
@@ -234,34 +250,23 @@ const line = (a, b) => `<div class="row line"><span>${a}</span><span>${b}</span>
 const drawOrder = () => {
   $('noItem').hidden = !!sel; $('order').hidden = !sel;
   if (!sel) return;
+  if (!(sel.v in sel.it.vol)) sel.v = sel.it.pick;
   const { it, v } = sel, base = it.vol[v], disc = now(it, v);
   if (promo && Date.now() > promos[promo].to) { promo = null; $('promoMsg').textContent = 'Bu promokodning muddati tugagan'; }
   const last = promo ? cut(disc, promos[promo].pct) : disc;
   $('oName').textContent = it.name;
-  $('oVol').textContent = 'Hajmi: ' + v + ' ml';
+  $('oVol').innerHTML = volHtml(it, v);
   $('oQty').textContent = qty; $('minus').disabled = qty < 2;
-  $('calc').innerHTML = line('Asl narxi', som(base))
+  $('calc').innerHTML = line(`Asl narxi (${v} ml)`, som(base))
     + line('Chegirmadagi narxi', live(it) ? som(disc) : 'chegirma yo‘q')
     + line('Promokoddan keyin', promo ? som(last) : 'kiritilmagan')
     + line(`Jami (${qty} dona)`, som(last * qty));
   $('code').textContent = it.code;
-  drawGraph(it, v);
 };
-const history = (it, v) => {
-  const base = it.vol[v], h = (it.old || []).map(([d, k]) => [Date.now() - d * DAY, Math.round(base * k)]);
-  if (it.off && h.length) { h.push([it.off.from, cut(base, it.off.pct)]); if (Date.now() > it.off.to) h.push([it.off.to, base]); }
-  return h;
-};
-const drawGraph = (it, v) => {
-  const h = history(it, v), g = $('graph');
-  if (h.length < 2) { g.innerHTML = '<p class="s" style="margin-top:8px">Narx hali o‘zgarmagan</p>'; return; }
-  const W = g.clientWidth, H = 150, ps = h.map(x => x[1]), lo = Math.min(...ps), hi = Math.max(...ps), t0 = h[0][0], t1 = Date.now();
-  const L = 78, x = t => L + (t - t0) / (t1 - t0) * (W - L - 4), y = p => 14 + (hi - p) / (hi - lo || 1) * 90;
-  const d = h.map(([t, p], i) => i ? `H${x(t)}V${y(p)}` : `M${x(t)} ${y(p)}`).join('') + `H${x(t1)}`;
-  g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Narx ${som(lo)} dan ${som(hi)} gacha o‘zgargan" font-size="14" fill="#444">
-    <path d="M${L} 14H${W}M${L} 104H${W}" stroke="#ccc"/><path d="${d}" fill="none" stroke="#333" stroke-width="3"/>
-    <text x="0" y="19">${som(hi)}</text><text x="0" y="109">${som(lo)}</text>
-    <text x="${L}" y="138">${date(t0)}</text><text x="${W}" y="138" text-anchor="end">bugun</text></svg>`;
+$('oVol').onclick = e => {
+  const v = e.target.dataset.v; if (!v) return;
+  sel.v = sel.it.pick = v; drawOrder(); drawCards();
+  $('oVol').querySelector('.on').focus();
 };
 $('minus').onclick = () => { if (qty > 1) qty--; drawOrder(); };
 $('plus').onclick = () => { if (qty < 99) qty++; drawOrder(); };
@@ -290,27 +295,53 @@ $('login').onclick = () => { user = true; drawUser(); toast('Namuna kirish. Haqi
 $('logout').onclick = () => { user = false; drawer(false); drawUser(); };
 document.querySelectorAll('[data-later]').forEach(r => r.onclick = e => { if (e.target.matches('button:not(.on)')) toast(r.dataset.later); });
 
+// ADMIN (namuna: o'zgarish sahifa yangilanguncha turadi, 3-bosqichda bazaga yoziladi)
+const num = (x, max) => /^\d+$/.test(x.trim()) && +x > 0 && +x <= max ? +x : 0;
+const aIt = () => items[$('aItem').value];
+$('aItem').innerHTML = items.map((it, i) => `<option value="${i}">${it.name}</option>`).join('');
+const drawAdmin = () => $('aRows').innerHTML = Object.entries(aIt().vol).map(([v, p]) => `<div class="row arow" data-v="${v}"><b>${v} ml</b><input inputmode="numeric" value="${p}" aria-label="${v} ml narxi"><button>O‘chirish</button></div>`).join('');
+const saved = t => { const it = aIt(); if (!(it.pick in it.vol)) it.pick = Object.keys(it.vol)[0]; drawCards(); toast(t); };
+$('aItem').onchange = drawAdmin;
+$('aRows').onchange = e => {
+  const v = e.target.closest('.arow').dataset.v, p = num(e.target.value, 999999);
+  if (!p) { e.target.value = aIt().vol[v]; return toast('Narxni raqam bilan yozing'); }
+  aIt().vol[v] = p; saved(`${v} ml narxi: ${som(p)}`);
+};
+$('aRows').onclick = e => {
+  if (!e.target.matches('button')) return;
+  if (Object.keys(aIt().vol).length < 2) return toast('Kamida bitta hajm qolishi kerak');
+  const v = e.target.closest('.arow').dataset.v;
+  delete aIt().vol[v]; drawAdmin(); saved(`${v} ml o‘chirildi`);
+};
+$('aForm').onsubmit = e => {
+  e.preventDefault();
+  const v = num($('aMl').value, 999), p = num($('aSom').value, 999999);
+  if (!v || !p) return toast('Hajm va narxni raqam bilan yozing');
+  if (v in aIt().vol) return toast('Bu hajm bor. Narxini yuqorida o‘zgartiring');
+  aIt().vol[v] = p; e.target.reset(); drawAdmin(); saved(`${v} ml qo‘shildi: ${som(p)}`);
+};
+
 // OYNALAR
+const views = ['katalog', 'buyurtma', 'profil', 'admin'];
 const go = v => { if (location.hash.slice(1) === v) show(); else location.hash = v; };
 const show = () => {
-  const h = location.hash.slice(1), v = ['katalog', 'buyurtma', 'profil'].includes(h) ? h : 'katalog';
+  const h = location.hash.slice(1), v = views.includes(h) ? h : 'katalog';
   if (v !== view) scrolls[view] = scrollY;
   view = v;
-  for (const n of ['katalog', 'buyurtma', 'profil']) $('v-' + n).hidden = n !== v;
-  document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === v; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  for (const n of views) $('v-' + n).hidden = n !== v;
+  document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === (v === 'admin' ? 'profil' : v); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (v === 'buyurtma') drawOrder();
   scrollTo(0, scrolls[v] || 0);
 };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 addEventListener('hashchange', show);
-addEventListener('resize', () => { if (view === 'buyurtma') drawOrder(); });
 
 // Chegirma muddati tugasa, narx o'zi asliga qaytadi
 const state = () => items.map(live).join();
 let was = state();
 setInterval(() => { const s = state(); if (s !== was) { was = s; drawCards(); if (view === 'buyurtma') drawOrder(); } }, 1000);
 
-drawCards(); drawUser(); dots(); show();
+drawCards(); drawUser(); drawAdmin(); dots(); show();
 }
 </script>
 </body>
