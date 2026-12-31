@@ -10,7 +10,7 @@ Atir do'koni: katalog, buyurtma, profil, admin panel. Server va baza Cloudflare'
 4. **O'zingizni egasi qilish.** Saytga Telegram orqali kiring, Profilda ID raqamingiz chiqadi. Xuddi 3-qadamdagidek `ADMIN_ID` nomli Secret qo'shing, qiymati – shu raqam. Sahifani yangilang: ☰ ichida "Admin panel" chiqadi.
 5. **To'ldirish.** Admin panelda do'kon ma'lumotlari, atirlar, promokod va reklama rasmlarini kiriting.
 
-**Ilova:** hozircha o'chirilgan. Yoqish uchun `public/index.html` da `const ILOVA = false` ni `true` qiling, Profilda "Telefonga o‘rnatish" chiqadi.
+**Ilova:** Admin → Ilova bo'limida yoqiladi (faqat super admin: Cloudflare'da `SUPER_ID` ga Telegram ID yoziladi, ID ni botga `/id` yozib bilasiz) va o'chiriladi, logotip ham shu yerda almashadi. APK `android/` papkasida yig'iladi (`UP_KEY`, `UP_PASS` bilan) va `public/umar-parfum.apk` ga qo'yiladi. Belgilar: `python3 android/belgi.py logo.png`.
 
 Botni saytga ulash avtomatik: birinchi marta "Telegram orqali kirish" bosilganda bo'ladi.
 

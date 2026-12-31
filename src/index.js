@@ -13,6 +13,12 @@ export default {
       if (res.ok) ctx.waitUntil(caches.default.put(req, res.clone()));
       return res;
     }
+    if (pathname === '/manifest.webmanifest' && req.method === 'GET') { // logotipni admin qo'ygan bo'lsa, ilova belgisi o'sha bo'ladi
+      const res = await env.ASSETS.fetch(new Request(req.url)), { logo } = await shop().then(r => r.json()).catch(() => ({}));
+      if (!res.ok || !logo) return res;
+      const m = await res.json(); m.icons = ['any', 'maskable'].map(purpose => ({ src: '/rasm/' + logo, sizes: '512x512', type: 'image/png', purpose }));
+      return Response.json(m, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
+    }
     return env.ASSETS.fetch(req);
   },
 };
@@ -82,7 +88,9 @@ export class Dokon extends DurableObject {
   one(q, ...a) { return this.all(q, ...a)[0]; }
   get(k) { const r = this.one('SELECT v FROM meta WHERE k=?', k); return r && JSON.parse(r.v); }
   set(k, v) { this.all('INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, JSON.stringify(v)); }
-  isAdmin(uid) { return !!uid && String(this.env.ADMIN_ID || '').split(',').some(x => x.trim() === String(uid)); }
+  among(list, uid) { return !!uid && String(list || '').split(',').some(x => x.trim() === String(uid)); }
+  isSuper(uid) { return this.among(this.env.SUPER_ID, uid); } // ilovani faqat super admin yoqadi; SUPER_ID kiritilmagan bo'lsa, hech kim
+  isAdmin(uid) { return this.among(this.env.ADMIN_ID, uid) || this.isSuper(uid); }
 
   async fetch(req) {
     try { return await this.route(req, new URL(req.url)); }
@@ -99,6 +107,7 @@ export class Dokon extends DurableObject {
       const r = this.one('SELECT type,data FROM imgs WHERE id=?', p.slice(6));
       return r ? new Response(r.data, { headers: { 'content-type': r.type, 'cache-control': 'public,max-age=31536000,immutable', 'x-content-type-options': 'nosniff' } }) : new Response(null, { status: 404 });
     }
+    if (p === '/manifest.webmanifest') return json({ logo: this.app().logo });
     if (p === '/api/telegram' && post) return this.hook(req, url);
     if (post && req.headers.get('origin') !== url.origin) bad('bad', 403); // boshqa saytdan yuborilgan so'rov
 
@@ -126,7 +135,7 @@ export class Dokon extends DurableObject {
       case '/api/promo': { this.limit('p' + ip, 15); const r = this.promo(b.code); return json({ code: r.code, pct: r.pct }); }
       case '/api/buyurtma': if (!me) bad('login', 401); return json(this.order(me, b));
     }
-    if (p.startsWith('/api/admin/')) { this.needAdmin(me); return json(this.admin(p.slice(11), b)); }
+    if (p.startsWith('/api/admin/')) { this.needAdmin(me); if (p === '/api/admin/ilova' && !this.isSuper(me.id)) bad('noAdmin', 403); return json(this.admin(p.slice(11), b)); }
     bad('bad', 404);
   }
   needAdmin(me) { if (!this.isAdmin(me?.id)) bad('noAdmin', 403); }
@@ -153,10 +162,11 @@ export class Dokon extends DurableObject {
   start(me) {
     return {
       now: Date.now(), items: this.items(), ads: this.all('SELECT * FROM ads ORDER BY id'),
-      shop: this.shop(me),
-      me: me ? { id: me.id, name: me.name, photo: me.photo } : null, admin: this.isAdmin(me?.id), orders: me ? this.orders(me.id) : [],
+      shop: this.shop(me), app: this.app(),
+      me: me ? { id: me.id, name: me.name, photo: me.photo } : null, admin: this.isAdmin(me?.id), super: this.isSuper(me?.id), orders: me ? this.orders(me.id) : [],
     };
   }
+  app() { return { on: false, apk: false, logo: null, ...this.get('app') }; } // ilovani admin o'zi yoqadi
   shop(me) { // to'lov raqamlari faqat kirgan odamga
     const s = { phone: '', tg: '', pay: '', pays: [], ...this.get('shop') };
     return me ? s : { phone: s.phone, tg: s.tg };
@@ -267,6 +277,12 @@ export class Dokon extends DurableObject {
         if (phone && !/^\+?[\d\s()-]{5,}$/.test(phone)) bad('aPhone');
         if (tg && !/^\w{4,32}$/.test(tg)) bad('aTg');
         this.set('shop', { ...this.get('shop'), phone, tg }); return { shop: this.shop(true) };
+      }
+      case 'ilova': {
+        const was = this.app(), app = { on: b.on === true, apk: b.apk === true, logo: this.img(b.logo) };
+        if (app.logo && this.one('SELECT type FROM imgs WHERE id=?', app.logo).type !== 'image/png') bad('img');
+        this.set('app', app); if (was.logo && was.logo !== app.logo) this.all('DELETE FROM imgs WHERE id=?', was.logo);
+        return { app };
       }
       case 'tolov': {
         if (!Array.isArray(b.pays) || b.pays.length > 6) bad('bad');

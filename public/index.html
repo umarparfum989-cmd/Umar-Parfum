@@ -134,6 +134,13 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
 .pre{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
 .links a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
 a{color:inherit}
+a.main[hidden],#apkHelp[hidden]{display:none!important}
+.swt{width:100%;min-height:56px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin-top:14px}
+.swt+small{display:block;margin-top:6px}
+.swt i{flex:none;width:52px;height:30px;border-radius:15px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.500px #c79a45;position:relative}
+.swt i::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#d9d9d9;transition:transform .2s}
+.swt.on i{background:#0a7a43}.swt.on i::after{transform:translateX(22px);background:#fff}
+.logos{display:flex;gap:18px;margin:12px 0}.logos img{width:84px;height:84px;border-radius:22px;object-fit:cover}.logos img+img{border-radius:50%}
 #apkHelp{display:block;margin-top:8px}a.main{min-height:50px;display:grid;place-items:center;color:#fff;font-weight:700;text-decoration:none;border:1.8px solid transparent;border-radius:11px;background:var(--btn) padding-box,var(--gold) border-box}
 #v-profil>.box:first-child{z-index:4}
 #shade{position:fixed;inset:0;z-index:3}
@@ -329,6 +336,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <button data-go="admin-reklama"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M4 18l5.500-5 4 3.500 3-2.500 4 3.500"/></svg><span data-t="ad"></span></button>
         <button data-go="admin-promo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16v3.500a1.800 1.800 0 0 0 0 3.500V17H4v-3a1.800 1.800 0 0 0 0-3.500zM10 14.500l4-5"/></svg><span data-t="promos"></span></button>
         <button data-go="admin-dokon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg><span data-t="shopS"></span></button>
+        <button data-go="admin-ilova" id="goApp"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3M10.500 18.500h3"/></svg><span data-t="appS"></span></button>
       </div>
       <div class="box" data-p="admin-buyurtmalar"><div id="aOrders"></div></div>
       <div data-p="admin-atirlar"><button class="main" id="aNewItem" style="margin-top:12px" data-t="newItem"></button><div id="aItems"></div></div>
@@ -377,6 +385,14 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <label for="aTg" data-t="tgL"></label><input id="aTg" autocapitalize="none" maxlength="60">
         <button class="main gap" id="aShopSave" data-t="save"></button>
       </form>
+      <div class="box" data-p="admin-ilova">
+        <button class="swt" id="swOn" role="switch"><span data-t="swOn"></span><i></i></button><small data-t="swOnH"></small>
+        <button class="swt" id="swApk" role="switch"><span data-t="swApk"></span><i></i></button><small data-t="swApkH"></small>
+        <h2 class="gap" data-t="logoT"></h2><small data-t="logoH"></small>
+        <div class="logos"><img id="lgA" alt=""><img id="lgB" alt=""></div>
+        <label for="lgFile" data-t="logoL"></label><input id="lgFile" type="file" accept="image/*">
+        <button class="wide" id="lgDel" data-t="logoD"></button>
+      </div>
     </div>
   </section>
 </main>
@@ -443,6 +459,12 @@ const T = {
   aNum2: ['Hajm va narxni raqam bilan yozing', 'Ҳажм ва нархни рақам билан ёзинг', 'Введите объём и цену цифрами'],
   aLast: ['Kamida bitta hajm qolishi kerak', 'Камида битта ҳажм қолиши керак', 'Должен остаться хотя бы один объём'],
   aHas: ['Bu hajm bor. Narxini yuqorida o‘zgartiring', 'Бу ҳажм бор. Нархини юқорида ўзгартиринг', 'Такой объём есть. Измените цену выше'],
+  appS: ['Ilova', 'Илова', 'Приложение'],
+  swOn: ['«Telefonga o‘rnatish» tugmasi', '«Телефонга ўрнатиш» тугмаси', 'Кнопка «Установить на телефон»'], swOnH: ['Yoqsangiz, mijozlarga Profil bo‘limida ko‘rinadi. Android va iPhone uchun.', 'Ёқсангиз, мижозларга Профил бўлимида кўринади. Android ва iPhone учун.', 'Если включить, клиенты увидят её в разделе «Профиль». Для Android и iPhone.'],
+  swApk: ['APK faylni yuklab olish', 'APK файлни юклаб олиш', 'Скачивание APK'], swApkH: ['Yoqsangiz, faqat Android telefonlarda ko‘rinadi.', 'Ёқсангиз, фақат Android телефонларда кўринади.', 'Если включить, будет видно только на телефонах Android.'],
+  swY: ['Yoqildi', 'Ёқилди', 'Включено'], swN: ['O‘chirildi', 'Ўчирилди', 'Выключено'],
+  logoT: ['Logotip', 'Логотип', 'Логотип'], logoH: ['Telefon belgini shunday kesib ko‘rsatadi. Logotip sayt va «Telefonga o‘rnatish» uchun almashadi, APK faylning belgisi o‘zgarmaydi.', 'Телефон белгини шундай кесиб кўрсатади. Логотип сайт ва «Телефонга ўрнатиш» учун алмашади, APK файлнинг белгиси ўзгармайди.', 'Так телефон покажет значок. Логотип меняется для сайта и установки на телефон, значок APK-файла не меняется.'],
+  logoL: ['Yangi logotip qo‘yish', 'Янги логотип қўйиш', 'Загрузить новый логотип'], logoD: ['Avvalgi belgiga qaytarish', 'Аввалги белгига қайтариш', 'Вернуть прежний значок'], logoC: ['Logotipni doira ichiga joylang', 'Логотипни доира ичига жойланг', 'Поместите логотип в круг'],
   getApk: ['APK faylni yuklab olish', 'APK файлни юклаб олиш', 'Скачать APK'], apkHelp: ['Faqat Android uchun. Yuklangan faylni oching, telefon so‘rasa, o‘rnatishga ruxsat bering.', 'Фақат Android учун. Юкланган файлни очинг, телефон сўраса, ўрнатишга рухсат беринг.', 'Только для Android. Откройте скачанный файл и, если телефон спросит, разрешите установку.'],
   getT: ['Umar-Parfum ilovasi', 'Umar-Parfum иловаси', 'Приложение Umar-Parfum'],
   getP: ['Do‘konimiz telefoningiz ekranida tursin', 'Дўконимиз телефонингиз экранида турсин', 'Наш магазин на экране вашего телефона'],
@@ -555,7 +577,7 @@ const setItems = list => {
 };
 const reload = async () => {
   const d = await api('boshlash');
-  skew = d.now - Date.now(); setItems(d.items); ads = d.ads; shop = d.shop; me = d.me; admin = d.admin; takeOrders(d.orders); ready = true;
+  skew = d.now - Date.now(); setItems(d.items); ads = d.ads; shop = d.shop; takeApp(d.app); me = d.me; admin = d.admin; boss = !!d.super; takeOrders(d.orders); ready = true;
 };
 
 const shapes = [
@@ -802,22 +824,28 @@ const askLogin = async () => {
 setInterval(askLogin, 2000);
 $('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; found = seen = null; drawer(false); drawAll(); });
 
-// ILOVANI O'RNATISH: do'kon egasi "yoq" desa, false o'rniga true yoziladi
-const ILOVA = false;
+// ILOVANI O'RNATISH: admin panelning "Ilova" bo'limida yoqiladi
+let app = {}, boss = false; // boss: super admin
+const icon = () => app.logo ? '/rasm/' + esc(app.logo) : '/belgi-512.png';
+const takeApp = a => {
+  app = a || {};
+  if (app.logo) document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(l => l.href = icon());
+  if (app.on && !document.querySelector('[rel=manifest]')) {
+    document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">');
+    navigator.serviceWorker?.register('/sw.js').catch(e => console.error(e));
+  }
+  drawGet();
+};
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const isApp = matchMedia('(display-mode: standalone)');
 let offer = null;
-const drawGet = () => { $('getApp').hidden = !ILOVA || isApp.matches || navigator.standalone === true; $('getApk').hidden = $('apkHelp').hidden = !/Android/.test(navigator.userAgent); $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
+const drawGet = () => { const apk = app.apk && /Android/.test(navigator.userAgent); $('getApp').hidden = !app.on && !apk || isApp.matches || navigator.standalone === true; $('getBtn').hidden = !app.on; if (!app.on) $('getHelp').hidden = true; $('getApk').hidden = $('apkHelp').hidden = !apk; $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
 addEventListener('appinstalled', () => { $('getApp').hidden = true; });
 $('getBtn').onclick = async () => {
   if (!offer) { $('getHelp').hidden = !$('getHelp').hidden; return; }
   const o = offer; offer = null; o.prompt(); await o.userChoice;
 };
-if (ILOVA) {
-  document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">');
-  navigator.serviceWorker?.register('/sw.js').catch(e => console.error(e));
-}
 
 // MAVZU
 const mark = (box, on) => [...$(box).children].forEach(b => { const x = on(b); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
@@ -866,6 +894,7 @@ const drawAOrders = () => { const h = aData.orders.map(o => `<div class="aord">$
 const drawPromos = () => $('aPromos').innerHTML = aData.promos.map(p => `<div class="row arow"><span><b>${esc(p.code)}</b> −${p.pct}%<br><small>${clock() > p.till ? t('pOld') : until(p.till)}</small></span><button data-del="${esc(p.code)}">${t('del')}</button></div>`).join('');
 const drawAAds = () => $('aAds').innerHTML = ads.map(a => `<div class="row arow"><div class="img thumb">${pic(a.img, t('ad'))}</div><button data-del="${a.id}">${t('del')}</button></div>`).join('');
 const drawAShop = () => { $('aPhone').value = shop.phone || ''; $('aTg').value = shop.tg || ''; };
+const drawAApp = () => { for (const [id, k] of [['swOn', 'on'], ['swApk', 'apk']]) { $(id).classList.toggle('on', !!app[k]); $(id).setAttribute('aria-checked', !!app[k]); } $('lgA').src = $('lgB').src = icon(); $('lgDel').hidden = !app.logo; };
 const payRow = (p = {}) => `<div class="prow"><div class="row"><input data-f="name" maxlength="40" value="${esc(p.name)}" placeholder="${t('payName')}" aria-label="${t('payName')}"><button type="button" aria-label="${t('del')}">✕</button></div><input data-f="num" maxlength="40" value="${esc(p.num)}" placeholder="${t('payNum')}" aria-label="${t('payNum')}"><input data-f="who" maxlength="60" value="${esc(p.who)}" placeholder="${t('payWho')}" aria-label="${t('payWho')}"></div>`;
 const drawAPay = () => { $('aPays').innerHTML = (shop.pays?.length ? shop.pays : [{}]).map(payRow).join(''); $('aPay').value = shop.pay || ''; };
 document.querySelectorAll('.kbox [data-k]').forEach(i => i.innerHTML = kic(i.dataset.k));
@@ -884,9 +913,11 @@ const drawItem = () => {
   for (const k of KIND) { const o = it && firstV(it, k) ? it.off[k] : null; $('aPct_' + k).value = o?.pct || ''; $('aTill_' + k).value = dayOf(o?.to); } $('aDel').hidden = !it;
 };
 const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${t(kindOf(v))}, ${ml(mlOf(v))} – ${som(p)}${i.left[v] == null ? '' : ` · <b>${i.left[v] ? t('left', i.left[v]) : t('sold')}</b>`}`).join('<br>')}</small><br><small>${KIND.filter(k => live(i, k) && firstV(i, k)).map(k => `${t(k)}: −${i.off[k].pct}%, ${until(i.off[k].to)}`).join('<br>') || t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
-const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAPay(); drawItems(); drawItem(); drawFound(); };
-const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT' };
+const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAApp(); drawAPay(); drawItems(); drawItem(); drawFound(); };
+const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT', 'admin-ilova': 'appS' };
 const openAdmin = async () => {
+  if (page === 'admin-ilova' && !boss) page = 'admin';
+  $('goApp').hidden = !boss;
   $('aNo').hidden = admin || !ready; $('aAll').hidden = !admin;
   $('aTitle').textContent = t(TITLES[page]);
   $('aBack').hidden = page === 'admin';
@@ -925,19 +956,21 @@ $('aWho').onclick = $('aScent').onclick = $('aSeas').onclick = e => toggle(e, aT
 
 const send = async blob => (await api('admin/rasm', blob, true)).id;
 // RASMNI KESISH: ramka qimirlamaydi, rasm suriladi. Eng kichik holatda rasm butun ko'rinadi, bo'sh joyi oq bo'ladi
-const crop = async (file, ratio, max, extra = '') => {
+const crop = async (file, ratio, max, extra = '', logo = false) => {
   let im; try { im = await createImageBitmap(file); } catch { throw { err: 'img' }; }
   const src = document.createElement('canvas'), q = Math.min(1, 2000 / Math.max(im.width, im.height)); // katta surat telefonni qiynamasin
   src.width = Math.round(im.width * q); src.height = Math.round(im.height * q); src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); im.close();
   const d = $('crop'), c = $('cropC'), z = $('cropZ'), g = c.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
-  $('cropT').textContent = t('cropT') + extra; d.showModal();
+  let bg = '#fff', clear = false;
+  if (logo) { const p = src.getContext('2d').getImageData(0, 0, 1, 1).data; clear = p[3] < 250; bg = clear ? '#0b4630' : `rgb(${p[0]},${p[1]},${p[2]})`; } // chetidagi bo'sh joy logotip foni rangida
+  $('cropT').textContent = logo ? t('logoC') : t('cropT') + extra; d.showModal();
   const W = Math.floor(Math.min(d.querySelector('form').clientWidth - 4, innerHeight * .55 * ratio)), H = Math.round(W / ratio);
   c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
-  const lo = Math.min(W / src.width, H / src.height), cover = Math.max(W / src.width, H / src.height), hi = cover * 5;
-  let k = cover, x = (W - src.width * k) / 2, y = (H - src.height * k) / 2;
+  const lo = Math.min(W / src.width, H / src.height) * (logo ? .5 : 1), cover = Math.max(W / src.width, H / src.height), hi = cover * 5;
+  let k = clear ? lo * 1.45 : cover, x = (W - src.width * k) / 2, y = (H - src.height * k) / 2;
   const fit = (p, box, size) => size <= box ? (box - size) / 2 : Math.min(0, Math.max(box - size, p));
-  const paint = (g, m) => { g.setTransform(m, 0, 0, m, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, src.width * k, src.height * k); };
-  const draw = () => { x = fit(x, W, src.width * k); y = fit(y, H, src.height * k); z.value = Math.log(k / lo) / Math.log(hi / lo) * 100; paint(g, dpr); };
+  const paint = (g, m) => { g.setTransform(m, 0, 0, m, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, src.width * k, src.height * k); };
+  const draw = () => { x = fit(x, W, src.width * k); y = fit(y, H, src.height * k); z.value = Math.log(k / lo) / Math.log(hi / lo) * 100; paint(g, dpr); if (logo) { g.lineWidth = 2; for (const [c, dash] of [['#000', []], ['#ffe9a8', [6, 6]]]) { g.strokeStyle = c; g.setLineDash(dash); g.beginPath(); g.arc(W / 2, H / 2, W * .4, 0, 7); g.stroke(); } g.setLineDash([]); } };
   const zoom = (n, cx = W / 2, cy = H / 2) => { n = Math.min(hi, Math.max(lo, n)); x = cx - (cx - x) * n / k; y = cy - (cy - y) * n / k; k = n; draw(); };
   const at = new Map(), spot = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); at.set(e.pointerId, spot(e)); };
@@ -954,9 +987,9 @@ const crop = async (file, ratio, max, extra = '') => {
   draw();
   const ok = await new Promise(r => { $('cropOk').onclick = () => { r(true); d.close(); }; $('cropNo').onclick = () => d.close(); d.onclose = () => r(false); });
   if (!ok) return null;
-  const m = Math.min(max / Math.max(W, H), Math.max(1 / k, 1)), out = document.createElement('canvas'); // yo'q aniqlikni sun'iy oshirmaydi
+  const m = logo ? max / W : Math.min(max / Math.max(W, H), Math.max(1 / k, 1)), out = document.createElement('canvas'); // yo'q aniqlikni sun'iy oshirmaydi
   out.width = Math.round(W * m); out.height = Math.round(H * m); paint(out.getContext('2d'), m);
-  const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .85)); if (!blob) throw { err: 'img' };
+  const blob = await new Promise(r => out.toBlob(r, logo ? 'image/png' : 'image/jpeg', .85)); if (!blob) throw { err: 'img' };
   return blob;
 };
 const ratioOf = () => { const [w, h] = $('aRatio').value.split('/'); return w / h; };
@@ -998,6 +1031,11 @@ $('aShop').onsubmit = e => {
   e.preventDefault();
   busy($('aShopSave'), async () => { shop = (await adm('dokon', { phone: $('aPhone').value, tg: $('aTg').value })).shop; drawAShop(); drawUser(); drawOrders(); toast(t('saved')); });
 };
+
+const saveApp = async x => { takeApp((await adm('ilova', { on: !!app.on, apk: !!app.apk, logo: app.logo || null, ...x })).app); drawAApp(); };
+for (const [id, k] of [['swOn', 'on'], ['swApk', 'apk']]) $(id).onclick = () => busy($(id), async () => { await saveApp({ [k]: !app[k] }); toast(t(app[k] ? 'swY' : 'swN')); });
+$('lgFile').onchange = () => { const f = $('lgFile').files[0]; if (f) busy($('lgFile'), async () => { try { const b = await crop(f, 1, 512, '', true); if (!b) return; await saveApp({ logo: await send(b) }); toast(t('saved')); } finally { $('lgFile').value = ''; } }); };
+$('lgDel').onclick = e => twice(e.currentTarget, async () => { await saveApp({ logo: null }); toast(t('saved')); });
 
 // TIL
 const drawAll = () => {

@@ -21,7 +21,7 @@ const mock = http.createServer((q, r) => {
 }).listen(TG);
 const env = { ...process.env, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', WRANGLER_SEND_METRICS: 'false' };
 for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) delete env[k];
-const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', process.env.BAZA || mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 2, '--persist-to', process.env.BAZA || mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', 'SUPER_ID:888', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
 let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
 const stop = () => { try { process.kill(-w.pid); } catch {} mock.close(); mock.closeAllConnections(); };
 
@@ -110,6 +110,13 @@ try {
   await a('admin/tolov', { pays: [{ name: 'MBank', num: '0555 000 000', who: 'Namuna' }], pay: 'Chekni yuboring' });
   assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'namuna_dokon' })).shop.pays.length, 1); // do'konni saqlash to'lovni o'chirmaydi
   assert.equal((await u('boshlash')).shop.pays[0].num, '0555 000 000'); assert.equal((await g('boshlash')).shop.pays, undefined);
+  // ilovani admin yoqadi, logotip manifestga tushadi
+  assert.deepEqual((await g('boshlash')).app, { on: false, apk: false, logo: null }); assert.equal((await u('admin/ilova', { on: true })).s, 403);
+  const sup = client(); await enter(sup, 888); assert.equal((await a('admin/ilova', { on: true })).s, 403); const sb = await a('boshlash'); assert.deepEqual([sb.admin, sb.super], [true, false]); const s2 = await sup('boshlash'); assert.deepEqual([s2.admin, s2.super], [true, true]);
+  const man = async () => (await fetch(O + '/manifest.webmanifest')).json(), lg = (await a('admin/rasm', png)).id; assert.equal((await man()).icons.length, 3);
+  assert.deepEqual((await sup('admin/ilova', { on: true, apk: false, logo: lg })).app, { on: true, apk: false, logo: lg }); assert.equal((await man()).icons[1].src, '/rasm/' + lg); assert.equal((await man()).start_url, '/');
+  assert.equal((await sup('admin/ilova', { on: true, logo: 'yoq' })).err, 'bad'); assert.equal((await g('boshlash')).app.logo, lg);
+  await sup('admin/ilova', {}); assert.equal((await man()).icons.length, 3); assert.equal((await g('boshlash')).app.on, false);
   // ombor: buyurtma band qiladi, bekor bo'lsa qaytadi, admin yozganda sotuv yo'qolmaydi
   const st1 = async () => (await g('boshlash')).items.find(i => i.id === id).left, put = (to, from) => a('admin/atir', { ...base, id, pct: 0, vol: [['sep', 3, 250], ['sur', 12, 500, to, from]] });
   assert.deepEqual((await g('boshlash')).items[0].about, ['Sharqona', 'Sharqona', 'Восточный']); assert.equal((await put(-1)).err, 'aNum2');
