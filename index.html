@@ -12,10 +12,10 @@
 :root{
   --gold:linear-gradient(125deg,#8c6420,#f6e3a1 18%,#b98d38 36%,#fff6d2 50%,#a87a2a 64%,#f0d78c 82%,#8c6420);
   --bg:radial-gradient(120% 70% at 50% 0,#12593d,#083524 50%,#031a11);
-  --panel:rgba(4,36,24,.72);--field:#042217;--btn:linear-gradient(#17654a,#0d4531);--on:#1f7a53;--line:rgba(240,215,140,.35);--art:radial-gradient(circle at 50% 55%,#2b7d5a,#0a3a28 75%)}
+  --panel:rgba(4,36,24,.72);--field:#042217;--btn:linear-gradient(#17654a,#0d4531);--on:#1f7a53;--line:rgba(240,215,140,.35);--road:#2a6b51;--art:radial-gradient(circle at 50% 55%,#2b7d5a,#0a3a28 75%)}
 [data-skin=pushti]{
   --bg:linear-gradient(170deg,#f4b0cc,#d9629a 45%,#8a1750);
-  --panel:rgba(140,20,80,.74);--field:#6a0c3c;--btn:linear-gradient(#92164f,#6a0c3c);--on:#c02f74;--line:rgba(255,230,170,.45);--art:radial-gradient(circle at 50% 55%,#f3a9c8,#b03a74 75%)}
+  --panel:rgba(140,20,80,.74);--field:#6a0c3c;--btn:linear-gradient(#92164f,#6a0c3c);--on:#c02f74;--line:rgba(255,230,170,.45);--road:#5c0a34;--art:radial-gradient(circle at 50% 55%,#f3a9c8,#b03a74 75%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:#083524;color-scheme:dark}[data-skin=pushti]{background:#b03a74}
@@ -97,11 +97,32 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
 #drawer h2{margin-top:18px}#drawer h2:first-child{margin-top:0}
 .arow{margin-top:8px}.arow>b{width:52px;flex:none}.arow button{flex:none;font-size:14px}
 
+.item .small{width:72px;height:72px}
+.wait{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:8px;background:var(--on);font-weight:700}
+.track{display:flex;gap:10px;margin:10px 0}
+.track svg{flex:none}
+.track ol{list-style:none;margin:0;padding:0;flex:1}
+.track li{height:66px;display:flex;align-items:center;transform:translateY(-3px);line-height:1.25}
+.track li.cur{font-weight:800;font-size:18px}
+.r0,.r1{fill:none;stroke-linecap:round}
+.r0{stroke:var(--road);stroke-width:9}
+.r1{stroke:url(#road);stroke-width:5;transition:stroke-dashoffset 1.4s ease-in-out}
+.node{fill:var(--field);stroke:url(#cap);stroke-width:1.6}
+.halo{fill:none}
+.track text{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}
+.done .node{fill:url(#cap)}
+.done path{fill:none;stroke:#2b1c00;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cur .node{fill:var(--on);stroke-width:3}
+.cur .halo{stroke:#f0d78c;stroke-width:1.5;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.aord{padding:12px 0;border-bottom:1px solid var(--line)}.aord:last-child{border:0;padding-bottom:0}
+.aord .main{margin-top:8px}
+
 .menu{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:5px;background:var(--field);border-radius:18px 18px 0 0;z-index:2}
 .menu button{flex:1;min-height:58px;border:0;background:none;font-size:14px;display:grid;place-items:center;align-content:center;gap:2px;padding:0}
 .menu .on{background:var(--on);box-shadow:none;border-radius:14px}
 #toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92%,440px);background:linear-gradient(var(--field),var(--field)) padding-box,var(--gold) border-box;border:1.2px solid transparent;border-radius:12px;padding:12px;font-size:14px;text-align:center;z-index:3}
-@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -109,6 +130,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#c79a45"/><stop offset=".45" stop-color="#fff6d2"/><stop offset="1" stop-color="#c79a45"/></linearGradient>
   <linearGradient id="cap"><stop stop-color="#8c6420"/><stop offset=".3" stop-color="#fff0bd"/><stop offset=".55" stop-color="#c79a45"/><stop offset=".8" stop-color="#f6e3a1"/><stop offset="1" stop-color="#8c6420"/></linearGradient>
+  <linearGradient id="road" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="90" spreadMethod="reflect"><stop stop-color="#c79a45"/><stop offset=".5" stop-color="#fff6d2"/><stop offset="1" stop-color="#c79a45"/></linearGradient>
   <linearGradient id="gloss"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".75" stop-opacity="0"/><stop offset="1" stop-opacity=".35"/></linearGradient>
 </defs></svg>
 
@@ -147,7 +169,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
         <div class="row" style="margin-top:8px"><input id="promo" autocomplete="off" autocapitalize="characters" data-al="promo"><button data-t="apply"></button></div>
         <p class="s" id="promoMsg" aria-live="polite"></p>
       </form>
-      <div class="box"><h2 data-t="code"></h2><button class="code" id="code"></button><small data-t="tapCopy"></small></div>
+      <p class="box s" data-t="codeLater"></p>
       <button class="main" id="send" style="margin-top:12px" data-t="buy"></button>
     </div>
   </section>
@@ -172,10 +194,12 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
       <button class="main" id="logout" style="margin-top:16px" data-t="logout"></button>
     </div>
     <button class="main" id="login" style="margin-top:12px" data-t="login"></button>
+    <div id="myOrders" hidden></div>
   </section>
 
   <section id="v-admin" hidden>
     <div class="box row"><h1 data-t="adminT"></h1><button data-go="profil" data-t="back"></button></div>
+    <div class="box"><h2 data-t="orders"></h2><div id="aOrders"></div></div>
     <div class="box">
       <h2><label for="aItem" data-t="perfume"></label></h2>
       <select id="aItem" style="margin-top:8px"></select>
@@ -232,7 +256,15 @@ const T = {
   total: ['Jami ({0} dona)', 'Жами ({0} дона)', 'Итого ({0} шт.)'],
   code: ['Tovar kodi', 'Товар коди', 'Код товара'], tapCopy: ['Bossangiz, nusxalanadi', 'Боссангиз, нусхаланади', 'Нажмите, чтобы скопировать'],
   copied: ['Kod nusxalandi: {0}', 'Код нусхаланди: {0}', 'Код скопирован: {0}'], noCopy: ['Nusxalab bo‘lmadi. Kod: {0}', 'Нусхалаб бўлмади. Код: {0}', 'Не удалось скопировать. Код: {0}'],
-  sent: ['Namuna: buyurtma yuborilmadi. U 3-bosqichda ulanadi', 'Намуна: буюртма юборилмади. У 3-босқичда уланади', 'Образец: заказ не отправлен. Он заработает на этапе 3'],
+  codeLater: ['Tovar kodi to‘lovdan keyin beriladi', 'Товар коди тўловдан кейин берилади', 'Код товара выдаётся после оплаты'],
+  needLogin: ['Avval Telegram orqali kiring', 'Аввал Telegram орқали киринг', 'Сначала войдите через Telegram'],
+  placed: ['Namuna buyurtma qo‘shildi. To‘lov kutilmoqda', 'Намуна буюртма қўшилди. Тўлов кутилмоқда', 'Пробный заказ добавлен. Ожидается оплата'],
+  mine: ['Buyurtmalarim', 'Буюртмаларим', 'Мои заказы'], orders: ['Buyurtmalar', 'Буюртмалар', 'Заказы'], noOrders: ['Hali buyurtma yo‘q', 'Ҳали буюртма йўқ', 'Заказов пока нет'],
+  status: ['Holati', 'Ҳолати', 'Статус'], waitPay: ['To‘lov kutilmoqda', 'Тўлов кутилмоқда', 'Ожидается оплата'],
+  st0: ['To‘lov qilindi', 'Тўлов қилинди', 'Оплачено'], st1: ['Omborda qidirilmoqda', 'Омборда қидирилмоқда', 'Ищем на складе'],
+  st2: ['Tayyorlanmoqda', 'Тайёрланмоқда', 'Готовится'], st3: ['Tayyor! Do‘kondan olib keting', 'Тайёр! Дўкондан олиб кетинг', 'Готово! Заберите в магазине'],
+  do0: ['To‘lovni tasdiqlash', 'Тўловни тасдиқлаш', 'Подтвердить оплату'], do1: ['Qidirishni boshlash', 'Қидиришни бошлаш', 'Начать поиск'],
+  do2: ['Tayyorlashni boshlash', 'Тайёрлашни бошлаш', 'Начать подготовку'], do3: ['Tayyor deb belgilash', 'Тайёр деб белгилаш', 'Отметить готовым'],
   guest: ['Mehmon', 'Меҳмон', 'Гость'], notIn: ['Hali kirilmagan', 'Ҳали кирилмаган', 'Вход не выполнен'],
   user: ['Namuna Ism', 'Намуна Исм', 'Образец Имя'], uid: ['ID: 000000 (namuna)', 'ID: 000000 (намуна)', 'ID: 000000 (образец)'],
   login: ['Telegram orqali kirish', 'Telegram орқали кириш', 'Войти через Telegram'], logout: ['Chiqish', 'Чиқиш', 'Выйти'],
@@ -266,18 +298,18 @@ const ml = v => v + (L ? ' мл' : ' ml');
 const dayEnd = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.setHours(23, 59, 59, 999); };
 const off = (pct, began, ends) => ({ pct, from: Date.now() - began * DAY, to: dayEnd(ends) });
 const items = [
-  { name: ['Atirgul', 'Атиргул', 'Роза'],          code: 'K7M4XP', ratio: '3/4', art: [3, '#e0457b'], vol: { 3: 250, 6: 450, 12: 800 },  off: off(20, 5, 9) },
-  { name: ['Ud', 'Уд', 'Уд'],                      code: 'R3T9WA', ratio: '1/1', art: [0, '#7a4420'], vol: { 3: 400, 6: 750, 12: 1400 } },
-  { name: ['Mushk', 'Мушк', 'Мускус'],             code: 'H8N2QC', ratio: '1/1', art: [1, '#c9a46a'], vol: { 3: 200, 6: 380, 12: 700 },  off: off(15, 3, 4) },
-  { name: ['Yasmin', 'Ясмин', 'Жасмин'],           code: 'D5V7LE', ratio: '3/4', art: [2, '#ece6b8'], vol: { 3: 220, 6: 400, 12: 750 } },
-  { name: ['Sandal', 'Сандал', 'Сандал'],          code: 'B9F4GY', ratio: '4/3', art: [0, '#c07a3e'], vol: { 6: 500, 12: 950 },          off: off(10, 8, 14) },
-  { name: ['Vanil', 'Ванил', 'Ваниль'],            code: 'P2J6ZT', ratio: '1/1', art: [3, '#e8c56a'], vol: { 3: 180, 6: 340, 12: 620 } },
-  { name: ['Anbar', 'Анбар', 'Амбра'],             code: 'W4C8KN', ratio: '3/4', art: [1, '#d98324'], vol: { 3: 350, 6: 650, 12: 1200 } },
-  { name: ['Limon gul', 'Лимон гул', 'Цвет лимона'], code: 'X6A3RH', ratio: '4/3', art: [2, '#d9d640'], vol: { 3: 190, 6: 360 },         off: off(25, 2, 2) },
-  { name: ['Binafsha', 'Бинафша', 'Фиалка'],       code: 'M9E5DV', ratio: '1/1', art: [0, '#8a5ac9'], vol: { 3: 210, 6: 390, 12: 720 } },
-  { name: ['Tungi gul', 'Тунги гул', 'Ночной цветок'], code: 'T7Y2BF', ratio: '3/4', art: [3, '#4850a8'], vol: { 3: 280, 6: 520, 12: 980 }, off: off(30, 6, 20) },
-  { name: ['Dengiz', 'Денгиз', 'Море'],            code: 'G4L8SJ', ratio: '1/1', art: [1, '#3a9bd0'], vol: { 6: 420, 12: 800 } },
-  { name: ['Za’faron', 'Заъфарон', 'Шафран'],      code: 'Q5U9NX', ratio: '4/3', art: [2, '#e2622a'], vol: { 3: 450, 6: 850, 12: 1600 } },
+  { name: ['Atirgul', 'Атиргул', 'Роза'],          ratio: '3/4', art: [3, '#e0457b'], vol: { 3: 250, 6: 450, 12: 800 },  off: off(20, 5, 9) },
+  { name: ['Ud', 'Уд', 'Уд'],                      ratio: '1/1', art: [0, '#7a4420'], vol: { 3: 400, 6: 750, 12: 1400 } },
+  { name: ['Mushk', 'Мушк', 'Мускус'],             ratio: '1/1', art: [1, '#c9a46a'], vol: { 3: 200, 6: 380, 12: 700 },  off: off(15, 3, 4) },
+  { name: ['Yasmin', 'Ясмин', 'Жасмин'],           ratio: '3/4', art: [2, '#ece6b8'], vol: { 3: 220, 6: 400, 12: 750 } },
+  { name: ['Sandal', 'Сандал', 'Сандал'],          ratio: '4/3', art: [0, '#c07a3e'], vol: { 6: 500, 12: 950 },          off: off(10, 8, 14) },
+  { name: ['Vanil', 'Ванил', 'Ваниль'],            ratio: '1/1', art: [3, '#e8c56a'], vol: { 3: 180, 6: 340, 12: 620 } },
+  { name: ['Anbar', 'Анбар', 'Амбра'],             ratio: '3/4', art: [1, '#d98324'], vol: { 3: 350, 6: 650, 12: 1200 } },
+  { name: ['Limon gul', 'Лимон гул', 'Цвет лимона'], ratio: '4/3', art: [2, '#d9d640'], vol: { 3: 190, 6: 360 },         off: off(25, 2, 2) },
+  { name: ['Binafsha', 'Бинафша', 'Фиалка'],       ratio: '1/1', art: [0, '#8a5ac9'], vol: { 3: 210, 6: 390, 12: 720 } },
+  { name: ['Tungi gul', 'Тунги гул', 'Ночной цветок'], ratio: '3/4', art: [3, '#4850a8'], vol: { 3: 280, 6: 520, 12: 980 }, off: off(30, 6, 20) },
+  { name: ['Dengiz', 'Денгиз', 'Море'],            ratio: '1/1', art: [1, '#3a9bd0'], vol: { 6: 420, 12: 800 } },
+  { name: ['Za’faron', 'Заъфарон', 'Шафран'],      ratio: '4/3', art: [2, '#e2622a'], vol: { 3: 450, 6: 850, 12: 1600 } },
 ];
 const promos = { NAMUNA10: { pct: 10, to: dayEnd(30) }, ESKI20: { pct: 20, to: Date.now() - DAY } };
 const nameOf = it => t('sample') + ': ' + it.name[L];
@@ -299,7 +331,7 @@ const now = (it, v) => live(it) ? cut(it.vol[v], it.off.pct) : it.vol[v];
 const norm = s => s.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
 
 items.forEach(it => it.pick = Object.keys(it.vol)[0]);
-let sel = null, qty = 1, promo = null, promoSay = ['pHint'], user = false, view = 'katalog';
+let sel = null, qty = 1, promo = null, promoSay = ['pHint'], user = false, back = false, view = 'katalog';
 const scrolls = {};
 
 let toastT;
@@ -375,7 +407,6 @@ const drawOrder = () => {
     + line(t('disc'), live(it) ? som(disc) : t('noDisc'))
     + line(t('after'), promo ? som(last) : t('noPromo'))
     + line(t('total', qty), som(last * qty));
-  $('code').textContent = it.code;
 };
 $('oVol').onclick = e => {
   const v = e.target.dataset.v; if (!v) return;
@@ -391,21 +422,63 @@ $('promoForm').onsubmit = e => {
   promoSay = !c ? ['pEmpty'] : !p ? ['pBad'] : !promo ? ['pOld'] : ['pOk', p.pct];
   drawOrder();
 };
-$('code').onclick = async () => {
-  try { await navigator.clipboard.writeText(sel.it.code); toast(t('copied', sel.it.code)); }
-  catch { toast(t('noCopy', sel.it.code)); }
+$('send').onclick = () => {
+  if (!user) { back = true; go('profil'); return toast(t('needLogin')); }
+  const { it, v } = sel, d = now(it, v);
+  orders.unshift({ n: orders.length + 1, it, v, qty, sum: (promo ? cut(d, promos[promo].pct) : d) * qty, step: -1 });
+  sel = promo = null; promoSay = ['pHint']; $('promo').value = '';
+  drawOrder(); drawOrders(); scrolls.profil = 0; go('profil'); toast(t('placed'));
 };
-$('send').onclick = () => toast(t('sent'));
+
+// BUYURTMA HOLATI: -1 to'lov kutilmoqda, 0 to'landi, 1 qidirilmoqda, 2 tayyorlanmoqda, 3 tayyor
+// Kod faqat to'lov tasdiqlanganda yaratiladi. NAMUNA: 3-bosqichda kodni server beradi.
+const newCode = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (;;) {
+    const c = [...crypto.getRandomValues(new Uint8Array(6))].map(x => abc[x % 32]).join('');
+    if (/[A-Z]/.test(c) && /\d/.test(c) && !orders.some(o => o.code === c)) return c;
+  }
+};
+const orders = [];
+orders.push({ n: 1, it: items[1], v: '6', qty: 1, sum: 750, step: 2, code: newCode() });
+const ROW = 66, X = [26, 84], ny = i => 30 + i * ROW;
+const road = [0, 1, 2].map(i => `C${X[i % 2]} ${ny(i) + 40} ${X[(i + 1) % 2]} ${ny(i + 1) - 40} ${X[(i + 1) % 2]} ${ny(i + 1)}`).join('');
+const fill = s => s < 0 ? 0 : s === 1 || s === 2 ? s + .5 : s;   // ish ketayotgan bo'lsa, chiziq keyingi tugunga qarab to'lib turadi
+const trackHtml = o => `<div class="track"><svg viewBox="0 0 112 ${ny(3) + 30}" width="112" height="${ny(3) + 30}" aria-hidden="true">
+  <path class="r0" d="M${X[0]} ${ny(0)}${road}"/><path class="r1" pathLength="3" stroke-dasharray="3 9" stroke-dashoffset="${3 - fill(o.shown ?? -1)}" style="opacity:${o.step < 0 ? 0 : 1}" d="M${X[0]} ${ny(0)}${road}"/>
+  ${[0, 1, 2, 3].map(i => `<g class="${i < o.step || o.step === 3 ? 'done' : i === o.step ? 'cur' : ''}" transform="translate(${X[i % 2]} ${ny(i)})"><circle class="halo" r="19"/><circle class="node" r="15"/>${i < o.step || o.step === 3 ? '<path d="M-6 0l4 5 8-9"/>' : `<text y="5">${i + 1}</text>`}</g>`).join('')}</svg>
+  <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${t('st' + i)}</li>`).join('')}</ol></div>`;
+const orderInfo = o => `<h2>№${o.n}. ${nameOf(o.it)}</h2><p class="s">${ml(o.v)} × ${o.qty} = <b>${som(o.sum)}</b></p>`;
+const drawOrders = () => {
+  $('myOrders').innerHTML = `<div class="box"><h2>${t('mine')}</h2>${orders.length ? '' : `<p class="s">${t('noOrders')}</p>`}</div>` + orders.map(o => `<article class="box">
+    <div class="item"><div class="img small">${bottle(o.it.art)}</div><div>${orderInfo(o)}${o.step < 0 ? `<p class="s wait">${t('waitPay')}</p>` : ''}</div></div>
+    ${trackHtml(o)}
+    ${o.code ? `<h2>${t('code')}</h2><button class="code" data-code="${o.code}">${o.code}</button><small>${t('tapCopy')}</small>` : `<p class="s">${t('codeLater')}</p>`}</article>`).join('');
+  $('aOrders').innerHTML = orders.map((o, i) => `<div class="aord">${orderInfo(o)}<p class="s">${t('status')}: <b>${o.step < 0 ? t('waitPay') : t('st' + o.step)}</b></p>${o.step < 3 ? `<button class="main" data-next="${i}">${t('do' + (o.step + 1))}</button>` : ''}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`;
+  if (view === 'profil' && user) flow();
+};
+// Chiziqni avvalgi holatdan yangisiga oqizib to'ldiradi
+const flow = () => requestAnimationFrame(() => requestAnimationFrame(() => $('myOrders').querySelectorAll('.r1').forEach((p, i) => { p.style.strokeDashoffset = 3 - fill(orders[i].step); orders[i].shown = orders[i].step; })));
+$('myOrders').onclick = async e => {
+  const c = e.target.dataset.code; if (!c) return;
+  try { await navigator.clipboard.writeText(c); toast(t('copied', c)); }
+  catch { toast(t('noCopy', c)); }
+};
+$('aOrders').onclick = e => {
+  const i = e.target.dataset.next; if (!i) return;
+  const o = orders[i]; o.step++; if (o.step === 0) o.code = newCode();
+  drawOrders(); toast(`№${o.n}: ${t('st' + o.step)}`);
+};
 
 // PROFIL
 const drawUser = () => {
   $('uName').textContent = t(user ? 'user' : 'guest');
   $('uId').textContent = t(user ? 'uid' : 'notIn');
-  $('login').hidden = user; $('logout').hidden = !user;
+  $('login').hidden = user; $('myOrders').hidden = !user; $('logout').hidden = !user;
 };
 const drawer = open => { $('drawer').hidden = !open; $('burger').setAttribute('aria-expanded', open); };
 $('burger').onclick = () => drawer($('drawer').hidden);
-$('login').onclick = () => { user = true; drawUser(); toast(t('loginMsg')); };
+$('login').onclick = () => { user = true; drawUser(); flow(); toast(t('loginMsg')); if (back && sel) go('buyurtma'); back = false; };
 $('logout').onclick = () => { user = false; drawer(false); drawUser(); };
 
 // MAVZU
@@ -451,7 +524,7 @@ const drawAll = () => {
   mark('langs', b => +b.dataset.l === L);
   const i = $('aItem').value || 0;
   $('aItem').innerHTML = items.map((it, n) => `<option value="${n}">${nameOf(it)}</option>`).join(''); $('aItem').value = i;
-  drawAds(); drawCards(); drawOrder(); drawUser(); drawAdmin(); dots();
+  drawAds(); drawCards(); drawOrder(); drawUser(); drawOrders(); drawAdmin(); dots();
 };
 $('langs').onclick = e => { const l = e.target.dataset.l; if (l) { L = +l; save('up-til', l); drawAll(); } };
 
@@ -465,6 +538,7 @@ const show = () => {
   for (const n of views) $('v-' + n).hidden = n !== v;
   document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === (v === 'admin' ? 'profil' : v); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (v === 'buyurtma') drawOrder();
+  if (v === 'profil' && user) flow();
   scrollTo(0, scrolls[v] || 0);
 };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
