@@ -1,0 +1,102 @@
+// Serverni soxta Telegram bilan sinaydi: npm test
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const PORT = +process.env.PORT || 8799, TG = PORT + 1, O = `http://localhost:${PORT}`;
+export const sent = []; let hook;
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const mock = http.createServer((q, r) => {
+  let b = ''; q.on('data', d => b += d).on('end', () => {
+    if (q.url.startsWith('/file/')) return r.end(png);
+    const m = q.url.split('/').pop(), d = b ? JSON.parse(b) : {};
+    sent.push({ m, ...d }); if (m === 'setWebhook') hook = d;
+    const result = { getMe: { username: 'test_bot' }, getUserProfilePhotos: { photos: [[{ file_id: 'f' }]] }, getFile: { file_path: 'a.png' } }[m] ?? true;
+    r.end(JSON.stringify({ ok: true, result }));
+  });
+}).listen(TG);
+const env = { ...process.env, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', WRANGLER_SEND_METRICS: 'false' };
+for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) delete env[k];
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', mkdtempSync(join(tmpdir(), 'up-')), '--var', 'BOT_TOKEN:1:TEST', '--var', 'ADMIN_ID:777', '--var', `TG_API:http://127.0.0.1:${TG}`], { env, detached: true });
+let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
+const stop = () => { try { process.kill(-w.pid); } catch {} mock.close(); mock.closeAllConnections(); };
+
+const client = () => {
+  let cookie = '';
+  const f = async (path, body, h = {}) => {
+    const r = await fetch(O + '/api/' + path, body === undefined ? { headers: { cookie } } : { method: 'POST', body: Buffer.isBuffer(body) ? body : JSON.stringify(body), headers: { origin: O, cookie, ...h } });
+    const c = r.headers.get('set-cookie'); if (c) { f.raw = c; cookie = c.split(';')[0]; }
+    return { s: r.status, ...await r.json() };
+  };
+  return f;
+};
+const tgPost = (u, key = hook.secret_token) => fetch(O + '/api/telegram', { method: 'POST', body: JSON.stringify(u), headers: { 'x-telegram-bot-api-secret-token': key } });
+const start = (id, st) => tgPost({ message: { text: '/start ' + st, chat: { id, type: 'private' }, from: { id, first_name: 'Ali <b>' } } });
+const tap = (id, data) => tgPost({ callback_query: { id: 'q', data, from: { id, first_name: 'Ali <b>', username: 'ali' }, message: { message_id: 1, chat: { id } } } });
+const enter = async (c, id) => {
+  const l = await c('kirish', { lang: 0 }), st = l.url.split('start=')[1];
+  assert.equal((await c('kirish/holat', { key: l.key })).state, 'wait');
+  await start(id, st); await tap(id, `k:${st}:${l.num}`);
+  assert.equal((await c('kirish/holat', { key: l.key })).state, 'ok');
+  assert.equal((await c('kirish/holat', { key: l.key })).state, 'old'); // bir martalik
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+try {
+  for (let i = 0; ; i++) { try { if ((await fetch(O + '/api/boshlash')).ok) break; } catch {} if (i > 80) throw new Error('server yonmadi\n' + log); await wait(250); }
+  const a = client(), u = client(), g = client();
+  // begona odam
+  assert.equal((await g('admin')).s, 403); assert.equal((await g('admin/dokon', {})).s, 403); assert.equal((await g('admin/rasm', png)).s, 403);
+  assert.equal((await g('buyurtma', {})).err, 'login');
+  assert.equal((await g('kirish', { lang: 0 }, { origin: 'https://yomon.example' })).s, 403);
+  // kirish
+  await enter(a, 777); await enter(u, 5);
+  assert.match(u.raw, /HttpOnly; Secure; SameSite=Lax/);
+  assert.equal((await tgPost({}, 'xato')).status, 403);
+  const l = await g('kirish', { lang: 1 }), st = l.url.split('start=')[1];
+  await start(9, st);
+  await tap(10, `k:${st}:${l.num}`); assert.equal((await g('kirish/holat', { key: l.key })).state, 'wait'); // boshqa odam bosdi
+  await tap(9, `k:${st}:${l.num === 10 ? 11 : 10}`); assert.equal((await g('kirish/holat', { key: l.key })).state, 'old'); // son xato
+  assert.equal((await u('admin')).s, 403); assert.equal((await a('boshlash')).admin, true);
+  await wait(300); assert.ok((await u('boshlash')).me.photo);
+  // atir
+  assert.equal((await a('admin/rasm', Buffer.from('<svg/>'))).err, 'img');
+  const img = (await a('admin/rasm', png)).id;
+  const r = await fetch(O + '/rasm/' + img); assert.equal(r.headers.get('content-type'), 'image/png'); assert.equal((await r.arrayBuffer()).byteLength, png.length);
+  const till = Date.now() + 864e5, base = { name: ['Ud', '', 'Уд'], ratio: '1/1', img, vol: [[3, 250], [12, 800]], pct: 20, till };
+  assert.equal((await a('admin/atir', { ...base, vol: [] })).err, 'aLast'); assert.equal((await a('admin/atir', { ...base, vol: [[3, 1], [3, 2]] })).err, 'aHas'); assert.equal((await a('admin/atir', { ...base, vol: [[3, -5]] })).err, 'aNum2');
+  const id = (await a('admin/atir', base)).id;
+  // promokod
+  await a('admin/promo', { code: 'bahor10', pct: 10, till }); await a('admin/promo', { code: 'ESKI', pct: 50, till: Date.now() - 1 });
+  assert.equal((await g('promo', { code: 'Bahor10' })).pct, 10); assert.equal((await g('promo', { code: 'ESKI' })).err, 'pOld'); assert.equal((await g('promo', { code: "' OR 1=1" })).err, 'pBad');
+  // buyurtma: 800 -> 640 -> 576, 2 dona = 1152
+  const buy = { item: id, ml: 12, qty: 2, promo: 'BAHOR10', sum: 1152 };
+  for (const x of [{ sum: 1 }, { promo: undefined }, { qty: 1 }]) assert.equal((await u('buyurtma', { ...buy, ...x })).err, 'price');
+  assert.equal((await u('buyurtma', { ...buy, qty: -1 })).err, 'bad'); assert.equal((await u('buyurtma', { ...buy, ml: 6 })).err, 'gone'); assert.equal((await u('buyurtma', { ...buy, promo: 'ESKI' })).err, 'pOld');
+  let o = (await u('buyurtma', buy)).orders[0];
+  assert.deepEqual([o.sum, o.step, o.code], [1152, -1, null]);
+  assert.equal((await a('buyurtmalar')).orders.length, 0); // birovning buyurtmasi ko'rinmaydi
+  // chegirma tugasa asl narx
+  await a('admin/atir', { ...base, id, till: Date.now() - 1 });
+  assert.equal((await u('buyurtma', { ...buy, promo: undefined, sum: 1280 })).err, 'price'); assert.equal((await u('buyurtma', { ...buy, promo: undefined, sum: 1600 })).s, 200);
+  // holatlar: faqat admin, ikki marta bosilsa sakramaydi
+  assert.equal((await u('admin/keyingi', { n: o.n, step: -1 })).s, 403); await tap(5, `o:${o.n}:-1`); assert.equal((await u('buyurtmalar')).orders.at(-1).step, -1);
+  const two = await Promise.all([1, 2].map(() => a('admin/keyingi', { n: o.n, step: -1 }))); assert.deepEqual(two.map(x => x.s).sort(), [200, 409]);
+  o = (await u('buyurtmalar')).orders.at(-1); assert.equal(o.step, 0); assert.match(o.code, /^(?=.*[A-Z])(?=.*\d)[A-HJ-NP-Z2-9]{6}$/);
+  await tap(777, `o:${o.n}:0`); for (const step of [1, 2, 3]) assert.equal((await a('admin/keyingi', { n: o.n, step })).s, 200);
+  assert.equal((await a('admin/keyingi', { n: o.n, step: 4 })).err, 'moved'); assert.equal((await a('admin/bekor', { n: o.n })).err, 'moved');
+  assert.equal((await u('buyurtmalar')).orders.at(-1).code, o.code);
+  await a('admin/bekor', { n: o.n + 1 }); assert.equal((await u('buyurtmalar')).orders[0].off, true);
+  for (let i = 0; i < 5; i++) assert.equal((await u('buyurtma', { ...buy, promo: undefined, sum: 1600 })).s, 200); assert.equal((await u('buyurtma', { ...buy, promo: undefined, sum: 1600 })).err, 'limit');
+  await wait(300);
+  assert.ok(sent.some(x => x.chat_id === 777 && /Yangi!/.test(x.text))); assert.ok(sent.some(x => x.chat_id === 5 && x.text.includes(o.code)));
+  // do'kon, chiqish, urinishlar chegarasi
+  assert.equal((await a('admin/dokon', { phone: 'abc' })).err, 'aPhone'); assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'https://t.me/namuna_dokon', pay: 'Namuna' })).shop.tg, 'namuna_dokon');
+  const old = client(); await enter(old, 6); await old('chiqish', {}); assert.equal((await old('boshlash')).me, null);
+  let many; for (let i = 0; i < 16; i++) many = await g('promo', { code: 'YOQ' }); assert.equal(many.err, 'many');
+  console.log('HAMMASI TO‘G‘RI');
+  if (process.argv[2]) await (await import(process.argv[2])).default({ O, start, tap, wait, png });
+} catch (e) { console.error(e); console.error(log.slice(-1500)); process.exitCode = 1; } finally { stop(); }

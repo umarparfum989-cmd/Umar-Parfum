@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="uz-Latn" data-skin="yashil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umar-Parfum</title>
+<meta name="description" content="Umar-Parfum – atir do‘koni. Yangi Nooqat, markaz.">
+<meta name="theme-color" content="#052418">
+<script>try{document.documentElement.dataset.skin=localStorage.getItem('up-mavzu')==='pushti'?'pushti':'yashil'}catch{}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{
+  --gold:linear-gradient(125deg,#8c6420,#f6e3a1 18%,#b98d38 36%,#fff6d2 50%,#a87a2a 64%,#f0d78c 82%,#8c6420);
+  --bg:radial-gradient(120% 70% at 50% 0,#12593d,#083524 50%,#031a11);
+  --ink:#06301f;--field:#042217;--btn:linear-gradient(#17654a,#0d4531);--on:#1f7a53;--line:rgba(140,100,32,.4);--road:#cde2d7;--art:radial-gradient(circle at 50% 55%,#fff 35%,#e6f1eb)}
+[data-skin=pushti]{
+  --bg:linear-gradient(170deg,#f4b0cc,#d9629a 45%,#8a1750);
+  --ink:#5c0a34;--field:#6a0c3c;--btn:linear-gradient(#92164f,#6a0c3c);--on:#c02f74;--line:rgba(140,100,32,.4);--road:#f3cde0;--art:radial-gradient(circle at 50% 55%,#fff 35%,#fce6ef)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#083524;color-scheme:dark}[data-skin=pushti]{background:#b03a74}
+body{margin:0;color:#fff;font:500 16px/1.4 Manrope,system-ui,sans-serif;overflow-x:clip}
+#back{position:fixed;inset:0;z-index:-2;background:var(--bg)}
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main,.menu{max-width:480px;margin:0 auto}
+main{min-height:100vh;padding:12px 12px 96px}
+h1,h2,p{margin:0}h1,h2{font-family:Lora,Georgia,serif;line-height:1.2}h1{font-size:22px}h2{font-size:17px}
+small,.s{font-size:14px}
+
+/* oltin chiziq: shaffof panellarda niqob, tugma va rasmlarda chegara */
+.box,.card,.menu,.ads-frame{position:relative}
+.box::before,.card::before,.menu::before,.ads-frame::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--gold) 0 0/300% 300%;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.menu::before,.ads-frame::after{animation:sheen 9s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 100%}}
+/* oq karobka ichida: yozuv to'q, oltin chiziq to'qroq */
+.box,.card{color:var(--ink);--gold:linear-gradient(125deg,#8c6420,#e0ba60 22%,#a87a2a 42%,#ecd08a 58%,#94691f 78%,#d3aa50);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+button,input,select{font:inherit;color:#fff;min-height:44px;border:1.2px solid transparent;border-radius:11px;background:var(--fill) padding-box,var(--gold) border-box}
+button{--fill:var(--btn);cursor:pointer;padding:0 10px;font-weight:700;touch-action:manipulation}
+button:active{filter:brightness(1.2)}
+button:disabled{opacity:.55;cursor:default}
+input,select{--fill:linear-gradient(#fff,#fff);color:var(--ink);color-scheme:light;width:100%;padding:0 14px}
+input::placeholder{color:var(--ink);opacity:.8}
+select{appearance:none;padding-right:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2394691f' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 14px center/14px 9px no-repeat padding-box,var(--fill) padding-box,var(--gold) border-box}option{background:#fff;color:#222}
+button:focus-visible,input:focus-visible,select:focus-visible,.ads:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.box :focus-visible,.card :focus-visible{outline-color:var(--ink)!important}
+.on{--fill:linear-gradient(var(--on),var(--on));box-shadow:0 0 0 1.5px #c79a45}
+.main{width:100%;min-height:50px;border-width:1.8px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.box{padding:14px;margin-top:12px;border-radius:16px;background:#fff}
+section>.box:first-child{margin-top:0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.img{border:1.2px solid transparent;border-radius:11px;background:var(--art) padding-box,var(--gold) border-box;overflow:hidden}
+.img svg{display:block;width:100%;height:100%}
+
+.ads-frame{margin-top:12px;border-radius:16px;overflow:hidden}
+.ads{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ads::-webkit-scrollbar{display:none}
+.ad{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:start;display:flex;align-items:center;padding:16px;background:linear-gradient(105deg,var(--field) 45%,var(--on))}
+.ad div{flex:1.25}.ad svg{flex:1;height:100%}
+.ad h2{font-size:clamp(22px,6.6vw,30px);margin-bottom:6px}
+.ad small{display:block}
+.brand{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dots{display:flex;justify-content:center}
+.dots button{width:44px;border:0;background:none;display:grid;place-items:center}
+.dots i{width:9px;height:9px;border-radius:9px;background:#fff;opacity:.6}
+.dots .cur i{width:22px;opacity:1;background:var(--gold)}
+hr{border:0;height:1.2px;background:var(--gold);margin:0 0 12px}
+
+.cols{display:flex;gap:10px;align-items:flex-start}
+.cols>div{flex:1 1 0;display:grid;gap:10px}
+.card{border-radius:16px;padding:8px;display:grid;gap:8px;background:#fff}
+.card h2{overflow-wrap:anywhere}
+.vol{display:flex;flex-wrap:wrap;gap:5px}
+.vol button{flex:1 0 44px;padding:0;font-size:14px;white-space:nowrap}
+.price b{display:block;font-size:20px;font-weight:800}
+.price s,.price span{font-size:14px;margin-right:6px}
+.price .pct{display:inline-block;font-weight:800;padding:0 6px;border-radius:6px;color:#fff;background:var(--on);margin:0}
+.card .main{font-size:14px;padding:0 2px}
+
+.item{display:flex;gap:12px}
+.item .img{width:104px;height:104px;flex:none}
+.qty button{width:44px;font-size:20px;padding:0}
+.qty b{min-width:32px;text-align:center}
+.qty{justify-content:flex-start;margin-top:8px}
+.line{padding:9px 0;border-bottom:1px solid var(--line)}
+.line:first-child{padding-top:0}
+.line:last-child{border:0;font-size:21px;font-weight:800;padding-bottom:0}
+.line span:last-child{text-align:right;white-space:nowrap}
+#promoForm button{flex:none;padding:0 14px}
+#promoMsg{margin-top:8px}
+.code{letter-spacing:4px;font-weight:800;font-size:20px;width:100%;margin:8px 0 6px}
+.empty{text-align:center;padding:48px 16px;display:grid;gap:18px}
+
+.ava{width:64px;height:64px;flex:none;border-radius:50%}
+.who{flex:1}
+.burger{width:48px;height:48px;padding:0;display:grid;place-items:center}
+svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+#drawer .row{margin-top:8px}
+#drawer .row button{flex:1;font-size:14px;padding:0 4px}
+#drawer h2{margin-top:18px}#drawer h2:first-child{margin-top:0}
+.arow{margin-top:8px}.arow>b{width:52px;flex:none}.arow button{flex:none;font-size:14px}
+
+.item .small{width:72px;height:72px}
+.wait{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:8px;color:#fff;background:var(--on);font-weight:700}
+.track{display:flex;gap:10px;margin:10px 0}
+.track svg{flex:none}
+.track ol{list-style:none;margin:0;padding:0;flex:1}
+.track li{height:66px;display:flex;align-items:center;transform:translateY(-3px);line-height:1.25}
+.track li.cur{font-weight:800;font-size:18px}
+.r0,.r1{fill:none;stroke-linecap:round}
+.r0{stroke:var(--road);stroke-width:9}
+.r1{stroke:url(#road);stroke-width:5;transition:stroke-dashoffset 1.4s ease-in-out}
+.node{fill:#fff;stroke:url(#cap);stroke-width:1.6}
+.halo{fill:none}
+.track text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}
+.done .node{fill:url(#cap)}
+.done path{fill:none;stroke:#2b1c00;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cur .node{fill:var(--on);stroke-width:3}
+.track .cur text{fill:#fff}
+.cur .halo{stroke:#a87a2a;stroke-width:1.5;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.aord{padding:12px 0;border-bottom:1px solid var(--line)}.aord:last-child{border:0;padding-bottom:0}
+.aord .main{margin-top:8px}
+
+.img img,.ad.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.ad.pic{padding:0}
+.small svg{padding:4px}
+.pre{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
+.links a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
+a{color:inherit}
+a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoration:none;border:1.8px solid transparent;border-radius:11px;background:var(--btn) padding-box,var(--gold) border-box}
+#tgBox{padding:24px 16px;gap:12px}
+#tgNum{font-size:52px;line-height:1;font-weight:800}
+textarea{font:inherit;color:var(--ink);color-scheme:light;width:100%;padding:10px 14px;resize:vertical;border:1.2px solid transparent;border-radius:11px;background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box}
+#aAll label{display:block;font-size:14px;margin:12px 0 4px}#aAll h2 label{font-size:17px;margin:0 0 8px}
+#aAll input[type=file]{padding:8px;font-size:14px;height:auto}
+input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:0;border-radius:8px;min-height:32px;padding:0 10px;margin-right:8px}
+#aPic{width:140px;margin-bottom:8px}
+.thumb{width:140px;aspect-ratio:16/9;flex:none}
+.wide{width:100%;margin-top:10px}.gap{margin-top:18px}
+.two>*{flex:1}.two{align-items:flex-end}.aord .two{align-items:stretch;margin-top:8px}.aord .two .main{flex:1.6;margin:0;font-size:14px}.aord .two button{font-size:14px}
+.vrow button{width:44px;padding:0}
+
+.menu{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:5px;background:var(--field);border-radius:18px 18px 0 0;z-index:2}
+.menu button{flex:1;min-height:58px;border:0;background:none;font-size:14px;display:grid;place-items:center;align-content:center;gap:2px;padding:0}
+.menu .on{background:var(--on);box-shadow:none;border-radius:14px}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(92%,440px);background:linear-gradient(var(--field),var(--field)) padding-box,var(--gold) border-box;border:1.2px solid transparent;border-radius:12px;padding:12px;font-size:14px;text-align:center;z-index:3}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="back"></div><canvas id="dust" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#c79a45"/><stop offset=".45" stop-color="#fff6d2"/><stop offset="1" stop-color="#c79a45"/></linearGradient>
+  <linearGradient id="cap"><stop stop-color="#8c6420"/><stop offset=".3" stop-color="#fff0bd"/><stop offset=".55" stop-color="#c79a45"/><stop offset=".8" stop-color="#f6e3a1"/><stop offset="1" stop-color="#8c6420"/></linearGradient>
+  <linearGradient id="road" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="90" spreadMethod="reflect"><stop stop-color="#a87a2a"/><stop offset=".5" stop-color="#e8c56a"/><stop offset="1" stop-color="#a87a2a"/></linearGradient>
+  <linearGradient id="gloss"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".75" stop-opacity="0"/><stop offset="1" stop-opacity=".35"/></linearGradient>
+</defs></svg>
+
+<main>
+  <div class="box empty" id="oops" hidden><p data-t="offline"></p><button class="main" id="again" data-t="retry"></button></div>
+  <section id="v-katalog">
+    <input id="q" type="search" data-ph="search" data-al="search">
+    <div class="ads-frame"><div class="ads" id="ads" tabindex="0" data-al="ad"></div></div>
+    <div class="dots" id="dots"></div>
+    <hr>
+    <div class="cols" id="cols"></div>
+    <p id="none" class="box empty" hidden></p>
+  </section>
+
+  <section id="v-buyurtma" hidden>
+    <div class="box"><h1 data-t="order"></h1></div>
+    <div id="noItem" class="box empty">
+      <p data-t="empty"></p>
+      <button class="main" data-go="katalog" data-t="toCat"></button>
+    </div>
+    <div id="order" hidden>
+      <div class="box item">
+        <div class="img" id="oImg"></div>
+        <div>
+          <h2 id="oName"></h2>
+          <p class="s" data-t="pickVol"></p>
+          <div class="vol" id="oVol" style="margin-top:4px"></div>
+          <div class="row qty">
+            <button id="minus" data-al="less">−</button><b id="oQty" aria-live="polite"></b><button id="plus" data-al="more">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="box" id="calc"></div>
+      <form class="box" id="promoForm">
+        <h2 data-t="promo"></h2>
+        <div class="row" style="margin-top:8px"><input id="promo" autocomplete="off" autocapitalize="characters" data-al="promo"><button data-t="apply"></button></div>
+        <p class="s" id="promoMsg" aria-live="polite"></p>
+      </form>
+      <p class="box s" data-t="codeLater"></p>
+      <button class="main" id="send" style="margin-top:12px" data-t="buy"></button>
+    </div>
+  </section>
+
+  <section id="v-profil" hidden>
+    <div class="box row">
+      <div class="img ava" id="ava"><svg viewBox="0 0 64 64"><circle cx="32" cy="25" r="11" fill="url(#cap)"/><path d="M10 62c0-14 10-22 22-22s22 8 22 22z" fill="url(#cap)"/></svg></div>
+      <div class="who"><h1 id="uName"></h1><p class="s" id="uId"></p></div>
+      <button class="burger" id="burger" data-al="menu" aria-expanded="false" aria-controls="drawer"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6.5l16 .01M4 12l16 .01M4 17.5l16 .01"/></svg></button>
+    </div>
+    <div class="box" id="drawer" hidden>
+      <h2 data-t="theme"></h2>
+      <div class="row" id="skins"><button data-s="yashil" data-t="green"></button><button data-s="pushti" data-t="pink"></button></div>
+      <h2 data-t="lang"></h2>
+      <div class="row" id="langs"><button data-l="0">O‘zbekcha</button><button data-l="1">Ўзбекча</button><button data-l="2">Русский</button></div>
+      <h2 data-t="addrT"></h2>
+      <p data-t="addr"></p>
+      <h2 data-t="contactT"></h2>
+      <div class="links" id="contacts"></div>
+      <div id="ownerBox" hidden><h2 data-t="owner" style="margin-top:18px"></h2>
+      <div class="row"><button data-go="admin" data-t="admin"></button></div></div>
+      <button class="main" id="logout" style="margin-top:16px" data-t="logout"></button>
+    </div>
+    <button class="main" id="login" style="margin-top:12px" data-t="login"></button>
+    <div class="box empty" id="tgBox" hidden><p data-t="tapNum"></p><b id="tgNum"></b><a class="main" id="tgOpen" target="_blank" rel="noopener" data-t="openTg"></a><small data-t="waiting" role="status"></small></div>
+    <div id="myOrders" hidden></div>
+  </section>
+
+  <section id="v-admin" hidden>
+    <div class="box row"><h1 data-t="admin"></h1><button data-go="profil" data-t="back"></button></div>
+    <p class="box empty" id="aNo" data-t="noAdmin" hidden></p>
+    <div id="aAll" hidden>
+      <div class="box"><h2 data-t="orders"></h2><div id="aOrders"></div></div>
+      <form class="box" id="aForm">
+        <h2><label for="aItem" data-t="perfume"></label></h2>
+        <select id="aItem"></select>
+        <label for="aN0" data-t="nLat"></label><input id="aN0" maxlength="60">
+        <label for="aN1" data-t="nKir"></label><input id="aN1" maxlength="60">
+        <label for="aN2" data-t="nRu"></label><input id="aN2" maxlength="60">
+        <label for="aFile" data-t="photo"></label>
+        <div class="img" id="aPic"></div>
+        <input id="aFile" type="file" accept="image/*">
+        <label for="aRatio" data-t="ratio"></label>
+        <select id="aRatio"><option value="1/1">1:1</option><option value="4/3">4:3</option><option value="3/4">3:4</option></select>
+        <h2 class="gap" data-t="volPrices"></h2>
+        <div id="aRows"></div>
+        <button type="button" id="aMore" class="wide" data-t="newVol"></button>
+        <h2 class="gap" data-t="offT"></h2>
+        <small data-t="offHint"></small>
+        <div class="row two"><div><label for="aPct" data-t="pct"></label><input id="aPct" inputmode="numeric"></div><div><label for="aTill" data-t="tillL"></label><input id="aTill" type="date"></div></div>
+        <button class="main gap" id="aSave" data-t="save"></button>
+        <button type="button" id="aDel" class="wide" data-t="del"></button>
+      </form>
+      <div class="box"><h2 data-t="promos"></h2><div id="aPromos"></div>
+        <form id="aPromoForm"><label for="apCode" data-t="pCode"></label><input id="apCode" autocapitalize="characters" autocomplete="off" maxlength="20">
+          <div class="row two"><div><label for="apPct" data-t="pct"></label><input id="apPct" inputmode="numeric"></div><div><label for="apTill" data-t="tillL"></label><input id="apTill" type="date"></div></div>
+          <button class="wide" id="aPromoAdd" data-t="add"></button></form></div>
+      <div class="box"><h2 data-t="adsT"></h2><div id="aAds"></div><label for="adFile" data-t="adAdd"></label><input id="adFile" type="file" accept="image/*"></div>
+      <form class="box" id="aShop"><h2 data-t="shopT"></h2>
+        <label for="aPhone" data-t="phone"></label><input id="aPhone" type="tel" maxlength="30">
+        <label for="aTg" data-t="tgL"></label><input id="aTg" autocapitalize="none" maxlength="60">
+        <label for="aPay" data-t="payL"></label><textarea id="aPay" rows="4" maxlength="600"></textarea>
+        <button class="main gap" id="aShopSave" data-t="save"></button></form>
+    </div>
+  </section>
+</main>
+
+<nav class="menu" data-al="menu">
+  <button data-go="katalog"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM7 10.5C7 8.500 8.500 7 10 7h4c1.500 0 3 1.500 3 3.500V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM7 14c3-1.500 7 1.500 10 0"/></svg><span data-t="catalog"></span></button>
+  <button data-go="buyurtma"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-t="order"></span></button>
+  <button data-go="profil"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/></svg><span data-t="profile"></span></button>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// MATNLAR: [lotin, kirill, ruscha]
+const T = {
+  search: ['Atir qidirish', 'Атир қидириш', 'Поиск аромата'],
+  ad: ['Reklama', 'Реклама', 'Реклама'],
+  ad1: ['Yangi Nooqat, markaz', 'Янги Нооқат, марказ', 'Янги Ноокат, центр'],
+  none: ['Bunday atir topilmadi', 'Бундай атир топилмади', 'Такой аромат не найден'],
+  catalog: ['Katalog', 'Каталог', 'Каталог'], order: ['Buyurtma', 'Буюртма', 'Заказ'], profile: ['Profil', 'Профил', 'Профиль'],
+  empty: ['Hali atir tanlanmagan', 'Ҳали атир танланмаган', 'Аромат ещё не выбран'],
+  toCat: ['Katalogga o‘tish', 'Каталогга ўтиш', 'Перейти в каталог'],
+  pickVol: ['Hajmni tanlang:', 'Ҳажмни танланг:', 'Выберите объём:'],
+  less: ['Kamaytirish', 'Камайтириш', 'Меньше'], more: ['Ko‘paytirish', 'Кўпайтириш', 'Больше'],
+  buy: ['Buyurtma berish', 'Буюртма бериш', 'Заказать'],
+  promo: ['Promokod', 'Промокод', 'Промокод'], apply: ['Qo‘llash', 'Қўллаш', 'Применить'],
+  pEmpty: ['Promokodni yozing', 'Промокодни ёзинг', 'Введите промокод'],
+  pBad: ['Bunday promokod yo‘q. Yozuvini tekshiring', 'Бундай промокод йўқ. Ёзувини текширинг', 'Такого промокода нет. Проверьте написание'],
+  pOld: ['Bu promokodning muddati tugagan', 'Бу промокоднинг муддати тугаган', 'Срок этого промокода истёк'],
+  pOk: ['Promokod qo‘llandi: −{0}%', 'Промокод қўлланди: −{0}%', 'Промокод применён: −{0}%'],
+  base: ['Asl narxi ({0})', 'Асл нархи ({0})', 'Цена ({0})'],
+  disc: ['Chegirmadagi narxi', 'Чегирмадаги нархи', 'Цена со скидкой'], noDisc: ['chegirma yo‘q', 'чегирма йўқ', 'скидки нет'],
+  after: ['Promokoddan keyin', 'Промокоддан кейин', 'После промокода'], noPromo: ['kiritilmagan', 'киритилмаган', 'не введён'],
+  total: ['Jami ({0} dona)', 'Жами ({0} дона)', 'Итого ({0} шт.)'],
+  code: ['Tovar kodi', 'Товар коди', 'Код товара'], tapCopy: ['Bossangiz, nusxalanadi', 'Боссангиз, нусхаланади', 'Нажмите, чтобы скопировать'],
+  copied: ['Kod nusxalandi: {0}', 'Код нусхаланди: {0}', 'Код скопирован: {0}'], noCopy: ['Nusxalab bo‘lmadi. Kod: {0}', 'Нусхалаб бўлмади. Код: {0}', 'Не удалось скопировать. Код: {0}'],
+  codeLater: ['Tovar kodi to‘lovdan keyin beriladi', 'Товар коди тўловдан кейин берилади', 'Код товара выдаётся после оплаты'],
+  needLogin: ['Avval Telegram orqali kiring', 'Аввал Telegram орқали киринг', 'Сначала войдите через Telegram'],
+  mine: ['Buyurtmalarim', 'Буюртмаларим', 'Мои заказы'], orders: ['Buyurtmalar', 'Буюртмалар', 'Заказы'], noOrders: ['Hali buyurtma yo‘q', 'Ҳали буюртма йўқ', 'Заказов пока нет'],
+  status: ['Holati', 'Ҳолати', 'Статус'], waitPay: ['To‘lov kutilmoqda', 'Тўлов кутилмоқда', 'Ожидается оплата'],
+  st0: ['To‘lov qilindi', 'Тўлов қилинди', 'Оплачено'], st1: ['Omborda qidirilmoqda', 'Омборда қидирилмоқда', 'Ищем на складе'],
+  st2: ['Tayyorlanmoqda', 'Тайёрланмоқда', 'Готовится'], st3: ['Tayyor! Do‘kondan olib keting', 'Тайёр! Дўкондан олиб кетинг', 'Готово! Заберите в магазине'],
+  do0: ['To‘lovni tasdiqlash', 'Тўловни тасдиқлаш', 'Подтвердить оплату'], do1: ['Qidirishni boshlash', 'Қидиришни бошлаш', 'Начать поиск'],
+  do2: ['Tayyorlashni boshlash', 'Тайёрлашни бошлаш', 'Начать подготовку'], do3: ['Tayyor deb belgilash', 'Тайёр деб белгилаш', 'Отметить готовым'],
+  guest: ['Mehmon', 'Меҳмон', 'Гость'], notIn: ['Hali kirilmagan', 'Ҳали кирилмаган', 'Вход не выполнен'],
+  login: ['Telegram orqali kirish', 'Telegram орқали кириш', 'Войти через Telegram'], logout: ['Chiqish', 'Чиқиш', 'Выйти'],
+  menu: ['Menyu', 'Меню', 'Меню'], theme: ['Mavzu', 'Мавзу', 'Тема'], green: ['Yashil', 'Яшил', 'Зелёная'], pink: ['Pushti', 'Пушти', 'Розовая'], lang: ['Til', 'Тил', 'Язык'],
+  addrT: ['Do‘kon manzili', 'Дўкон манзили', 'Адрес магазина'],
+  addr: ['O‘sh viloyati, Nooqat tumani, Yangi Nooqat, markaz', 'Ўш вилояти, Нооқат тумани, Янги Нооқат, марказ', 'Ошская область, Ноокатский район, Янги Ноокат, центр'],
+  contactT: ['Aloqa', 'Алоқа', 'Связь'], 
+  owner: ['Do‘kon egasi uchun', 'Дўкон эгаси учун', 'Для владельца'], admin: ['Admin panel', 'Админ панел', 'Админ-панель'],
+  back: ['Orqaga', 'Орқага', 'Назад'], perfume: ['Atir', 'Атир', 'Аромат'],
+  volPrices: ['Har hajmning o‘z narxi (so‘m)', 'Ҳар ҳажмнинг ўз нархи (сўм)', 'Своя цена для каждого объёма (сом)'],
+  newVol: ['Yangi hajm qo‘shish', 'Янги ҳажм қўшиш', 'Добавить объём'], volMl: ['Hajm, ml', 'Ҳажм, мл', 'Объём, мл'], priceSom: ['Narx, so‘m', 'Нарх, сўм', 'Цена, сом'],
+  add: ['Qo‘shish', 'Қўшиш', 'Добавить'], del: ['O‘chirish', 'Ўчириш', 'Удалить'],
+  aNum2: ['Hajm va narxni raqam bilan yozing', 'Ҳажм ва нархни рақам билан ёзинг', 'Введите объём и цену цифрами'],
+  aLast: ['Kamida bitta hajm qolishi kerak', 'Камида битта ҳажм қолиши керак', 'Должен остаться хотя бы один объём'],
+  aHas: ['Bu hajm bor. Narxini yuqorida o‘zgartiring', 'Бу ҳажм бор. Нархини юқорида ўзгартиринг', 'Такой объём есть. Измените цену выше'],
+  loading: ['Yuklanmoqda…', 'Юкланмоқда…', 'Загрузка…'], soon: ['Atirlar tez orada qo‘shiladi', 'Атирлар тез орада қўшилади', 'Ароматы скоро появятся'],
+  offline: ['Internet yoki server bilan aloqa yo‘q. Qayta urinib ko‘ring', 'Интернет ёки сервер билан алоқа йўқ. Қайта уриниб кўринг', 'Нет связи с сервером. Попробуйте ещё раз'], retry: ['Qayta urinish', 'Қайта уриниш', 'Повторить'],
+  server: ['Serverda xato. Birozdan keyin urinib ko‘ring', 'Серверда хато. Бироздан кейин уриниб кўринг', 'Ошибка сервера. Попробуйте позже'],
+  bad: ['Ma’lumot noto‘g‘ri', 'Маълумот нотўғри', 'Неверные данные'], many: ['Juda ko‘p urinish. Bir daqiqa kuting', 'Жуда кўп уриниш. Бир дақиқа кутинг', 'Слишком много попыток. Подождите минуту'],
+  bot: ['Telegram kirish hali sozlanmagan', 'Telegram кириш ҳали созланмаган', 'Вход через Telegram ещё не настроен'],
+  price: ['Narx o‘zgardi. Yangi narxni ko‘rib, qaytadan bosing', 'Нарх ўзгарди. Янги нархни кўриб, қайтадан босинг', 'Цена изменилась. Проверьте её и нажмите ещё раз'],
+  gone: ['Bu atir yoki hajm endi yo‘q', 'Бу атир ёки ҳажм энди йўқ', 'Этого аромата или объёма больше нет'],
+  limit: ['Sizda to‘lanmagan 5 ta buyurtma bor. Avval ularni to‘lang', 'Сизда тўланмаган 5 та буюртма бор. Аввал уларни тўланг', 'У вас 5 неоплаченных заказов. Сначала оплатите их'],
+  placed: ['Buyurtma qabul qilindi. To‘lov kutilmoqda', 'Буюртма қабул қилинди. Тўлов кутилмоқда', 'Заказ принят. Ожидается оплата'],
+  tapNum: ['Telegramni oching, «Start»ni bosing va shu sonni tanlang:', 'Telegram’ни очинг, «Start»ни босинг ва шу сонни танланг:', 'Откройте Telegram, нажмите «Start» и выберите число:'],
+  openTg: ['Telegramni ochish', 'Telegram’ни очиш', 'Открыть Telegram'], waiting: ['Tasdiqlashingiz kutilmoqda…', 'Тасдиқлашингиз кутилмоқда…', 'Ждём подтверждения…'],
+  loginOld: ['Kirish amalga oshmadi. Qaytadan bosing', 'Кириш амалга ошмади. Қайтадан босинг', 'Войти не удалось. Нажмите ещё раз'], welcome: ['Xush kelibsiz!', 'Хуш келибсиз!', 'Добро пожаловать!'],
+  payHow: ['To‘lov', 'Тўлов', 'Оплата'], payAsk: ['To‘lov uchun do‘kon bilan bog‘laning', 'Тўлов учун дўкон билан боғланинг', 'Для оплаты свяжитесь с магазином'],
+  noContact: ['Hali kiritilmagan', 'Ҳали киритилмаган', 'Пока не указано'],
+  st4: ['Topshirildi', 'Топширилди', 'Выдано'], do4: ['Topshirildi', 'Топширилди', 'Выдано'], offd: ['Bekor qilindi', 'Бекор қилинди', 'Отменён'],
+  cancel: ['Bekor qilish', 'Бекор қилиш', 'Отменить'], sure: ['Rostdanmi? Yana bosing', 'Ростданми? Яна босинг', 'Точно? Нажмите ещё раз'],
+  moved: ['Holat allaqachon o‘zgargan', 'Ҳолат аллақачон ўзгарган', 'Статус уже изменён'], noAdmin: ['Bu bo‘lim faqat do‘kon egasi uchun', 'Бу бўлим фақат дўкон эгаси учун', 'Раздел только для владельца'],
+  saved: ['Saqlandi', 'Сақланди', 'Сохранено'], gonned: ['O‘chirildi', 'Ўчирилди', 'Удалено'], save: ['Saqlash', 'Сақлаш', 'Сохранить'], newItem: ['+ Yangi atir', '+ Янги атир', '+ Новый аромат'],
+  nLat: ['Nomi (lotin)', 'Номи (лотин)', 'Название (латиница)'], nKir: ['Nomi (kirill), ixtiyoriy', 'Номи (кирилл), ихтиёрий', 'Название (кириллица), не обязательно'], nRu: ['Nomi (ruscha), ixtiyoriy', 'Номи (русча), ихтиёрий', 'Название (русское), не обязательно'],
+  photo: ['Rasm', 'Расм', 'Фото'], ratio: ['Rasm shakli', 'Расм шакли', 'Формат фото'],
+  offT: ['Chegirma (hamma hajmga)', 'Чегирма (ҳамма ҳажмга)', 'Скидка (на все объёмы)'], pct: ['Foiz, %', 'Фоиз, %', 'Процент, %'], tillL: ['Oxirgi kuni', 'Охирги куни', 'Последний день'], offHint: ['Chegirma yo‘q bo‘lsa, bo‘sh qoldiring', 'Чегирма йўқ бўлса, бўш қолдиринг', 'Нет скидки – оставьте пустым'],
+  promos: ['Promokodlar', 'Промокодлар', 'Промокоды'], pCode: ['Kod, masalan BAHOR10', 'Код, масалан BAHOR10', 'Код, например BAHOR10'],
+  adsT: ['Reklama rasmlari (16:9)', 'Реклама расмлари (16:9)', 'Рекламные картинки (16:9)'], adAdd: ['Rasm qo‘shish', 'Расм қўшиш', 'Добавить картинку'],
+  shopT: ['Do‘kon ma’lumotlari', 'Дўкон маълумотлари', 'Данные магазина'], phone: ['Telefon raqami', 'Телефон рақами', 'Номер телефона'], tgL: ['Telegram nomi, masalan umar_parfum', 'Telegram номи, масалан umar_parfum', 'Имя в Telegram, например umar_parfum'], payL: ['To‘lov qanday qilinadi (mijozga ko‘rinadi)', 'Тўлов қандай қилинади (мижозга кўринади)', 'Как оплатить (видит клиент)'],
+  aName: ['Atir nomini yozing', 'Атир номини ёзинг', 'Введите название'], aPct: ['Foiz (1–99) va oxirgi kunini kiriting', 'Фоиз (1–99) ва охирги кунини киритинг', 'Укажите процент (1–99) и последний день'], aCode: ['Kod 3–20 ta lotin harfi yoki raqam bo‘lsin', 'Код 3–20 та лотин ҳарфи ёки рақам бўлсин', 'Код: 3–20 латинских букв или цифр'],
+  aPhone: ['Telefon raqami noto‘g‘ri', 'Телефон рақами нотўғри', 'Неверный номер телефона'], aTg: ['Telegram nomi noto‘g‘ri', 'Telegram номи нотўғри', 'Неверное имя в Telegram'], aAds: ['Ko‘pi bilan 8 ta reklama', 'Кўпи билан 8 та реклама', 'Не больше 8 картинок'],
+  img: ['Bu rasmni ochib bo‘lmadi. JPG yoki PNG tanlang', 'Бу расмни очиб бўлмади. JPG ёки PNG танланг', 'Не удалось открыть. Выберите JPG или PNG'], big: ['Rasm juda katta', 'Расм жуда катта', 'Файл слишком большой'],
+};
+const months = [
+  ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],
+  ['январ','феврал','март','апрел','май','июн','июл','август','сентабр','октабр','ноябр','декабр'],
+  ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']];
+let L = +load('up-til') || 0; if (!(L in months)) L = 0;
+const t = (k, ...a) => (T[k] || T.server)[L].replace(/\{(\d)\}/g, (_, i) => a[i]);
+// Sanalar do'kon vaqti bilan (Qirg'iziston, UTC+6)
+const KG = 6 * 36e5;
+const until = ms => { const d = new Date(ms + KG), m = months[L][d.getUTCMonth()], n = d.getUTCDate(); return L === 2 ? `до ${n} ${m}` : `${n}-${m}${L ? 'гача' : 'gacha'}`; };
+const dayOf = ms => ms ? new Date(ms + KG).toISOString().slice(0, 10) : '';
+const dayEnd = s => s ? Date.parse(s + 'T23:59:59.999Z') - KG : 0;
+const som = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0' + ['so‘m', 'сўм', 'сом'][L];
+const ml = v => v + (L ? ' мл' : ' ml');
+
+// SERVER
+let items = [], ads = [], shop = {}, me = null, admin = false, orders = [], skew = 0, ready = false;
+const clock = () => Date.now() + skew;
+const api = async (path, body, raw) => {
+  let r, d;
+  try {
+    r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', body: raw ? body : JSON.stringify(body) });
+    d = await r.json();
+  } catch { throw { err: 'offline' }; }
+  if (!r.ok) throw { err: d.err };
+  return d;
+};
+const fail = e => { if (!e?.err) console.error(e); toast(t(e?.err || 'server')); };
+// Javob kelguncha tugmani qulflaydi: ikki marta bosilib ketmaydi
+const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { await f(); } catch (e) { fail(e); } finally { b.disabled = false; } };
+const reload = async () => {
+  const d = await api('boshlash');
+  const picks = Object.fromEntries(items.map(i => [i.id, i.pick]));
+  skew = d.now - Date.now(); items = d.items; ads = d.ads; shop = d.shop; me = d.me; admin = d.admin; takeOrders(d.orders); ready = true;
+  items.forEach(i => i.pick = picks[i.id] in i.vol ? picks[i.id] : Object.keys(i.vol)[0]);
+  if (sel) { sel.it = items.find(i => i.id === sel.it.id); if (!sel.it) sel = null; }
+};
+
+const shapes = [
+  [36, 'M32 42h36a7 7 0 0 1 7 7v43a7 7 0 0 1-7 7H32a7 7 0 0 1-7-7V49a7 7 0 0 1 7-7z'],
+  [36, 'M44 42h12c14 3 24 14 24 29 0 17-13 28-30 28S20 88 20 71c0-15 10-26 24-29z'],
+  [28, 'M41 34h18a8 8 0 0 1 8 8v49a8 8 0 0 1-8 8H41a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z'],
+  [36, 'M40 42h20l18 17-7 40H29l-7-40z']];
+const bottle = ([s, c]) => { const [y, d] = shapes[s]; return `<svg viewBox="0 0 100 112" aria-hidden="true">
+  <ellipse cx="50" cy="101" rx="34" ry="4.500" opacity=".3"/><rect x="44" y="${y - 3}" width="12" height="10" fill="url(#cap)"/><rect x="39" y="${y - 20}" width="22" height="17" rx="3" fill="url(#cap)"/>
+  <path d="${d}" fill="#fff" fill-opacity=".3" stroke="#c79a45"/><path d="${d}" fill="${c}" transform="translate(50 73) scale(.86 .84) translate(-50 -71)"/><path d="${d}" fill="url(#gloss)"/>
+  <rect x="38" y="66" width="24" height="15" rx="1.500" fill="#fffaf0" stroke="url(#cap)"/><path d="M42 71.500h16M45 75.500h10" stroke="#a87a2a"/></svg>`; };
+const pic = (img, alt) => img ? `<img src="/rasm/${esc(img)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : bottle([3, '#c9a46a']);
+
+const live = it => it.off && clock() <= it.off.to;
+const cut = (p, pct) => Math.round(p * (100 - pct) / 100);
+const now = (it, v) => live(it) ? cut(it.vol[v], it.off.pct) : it.vol[v];
+const norm = s => s.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
+
+let sel = null, qty = 1, promo = null, promoSay = null, back = false, view = 'katalog';
+const scrolls = {};
+
+let toastT;
+const toast = x => { $('toast').textContent = x; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3500); };
+
+// KATALOG
+const priceHtml = it => {
+  const p = it.vol[it.pick];
+  return live(it)
+    ? `<s>${som(p)}</s><span class="pct">−${it.off.pct}%</span><b>${som(now(it, it.pick))}</b><span>${until(it.off.to)}</span>`
+    : `<b>${som(p)}</b>`;
+};
+const volHtml = (it, on) => Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}">${ml(v)}</button>`).join('');
+const cardHtml = it => `<article class="card" data-i="${it.id}">
+  <div class="img" style="aspect-ratio:${it.ratio}">${pic(it.img, it.name[L])}</div>
+  <h2>${esc(it.name[L])}</h2>
+  <div class="vol">${volHtml(it, it.pick)}</div>
+  <div class="price">${priceHtml(it)}</div>
+  <button class="main" data-buy>${t('buy')}</button></article>`;
+const drawCards = () => {
+  const q = norm($('q').value.trim()), html = ['', ''], h = [0, 0];
+  items.forEach(it => {
+    if (!it.name.some(n => norm(n).includes(q))) return;
+    const c = h[1] < h[0] ? 1 : 0, [w, x] = it.ratio.split('/');
+    html[c] += cardHtml(it);
+    h[c] += x / w * 150 + (live(it) ? 255 : 208); // taxminiy balandlik: qisqa ustunga qo'yiladi
+  });
+  $('cols').innerHTML = html.map(x => `<div>${x}</div>`).join('');
+  $('none').hidden = !!html[0];
+  $('none').textContent = t(!ready ? 'loading' : items.length ? 'none' : 'soon');
+};
+$('q').oninput = drawCards;
+$('cols').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const card = b.closest('.card'), it = items.find(i => i.id === +card.dataset.i);
+  if (b.dataset.v) {
+    it.pick = b.dataset.v;
+    card.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    card.querySelector('.price').innerHTML = priceHtml(it);
+  } else { sel = { it, v: it.pick }; qty = 1; scrolls.buyurtma = 0; go('buyurtma'); }
+};
+
+// REKLAMA (rasm qo'yilmagan bo'lsa, do'kon nomi turadi)
+const A = $('ads'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const drawAds = () => {
+  A.innerHTML = ads.length ? ads.map(a => `<div class="ad pic">${pic(a.img, t('ad'))}</div>`).join('')
+    : `<div class="ad"><div><h2 class="brand">Umar-Parfum</h2>${t('ad1')}</div>${bottle([3, '#e0457b'])}</div>`;
+  $('dots').innerHTML = ads.length > 1 ? ads.map((_, i) => `<button data-d="${i}" aria-label="${i + 1}"><i></i></button>`).join('') : '';
+  $('dots').style.minHeight = ads.length > 1 ? '' : '12px';
+  dots();
+};
+let touched = 0;
+const cur = () => Math.round(A.scrollLeft / A.clientWidth) || 0;
+const slide = i => A.scrollTo({ left: (i + A.children.length) % A.children.length * A.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' });
+const dots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('cur', i === cur()));
+A.onscroll = dots;
+for (const ev of ['pointerdown', 'touchmove', 'wheel']) A.addEventListener(ev, () => touched = Date.now(), { passive: true });
+A.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); touched = Date.now(); slide(cur() + d); } };
+$('dots').onclick = e => { const b = e.target.closest('button'); if (b) { touched = Date.now(); slide(+b.dataset.d); } };
+setInterval(() => { if (view === 'katalog' && A.children.length > 1 && !document.hidden && !calm.matches && Date.now() - touched > 5000) slide(cur() + 1); }, 4000);
+
+// BUYURTMA (bu yerdagi hisob ko'rsatish uchun, oxirgi so'z serverniki)
+const line = (a, b) => `<div class="row line"><span>${a}</span><span>${b}</span></div>`;
+const price1 = () => { const d = now(sel.it, sel.v); return promo ? cut(d, promo.pct) : d; };
+const drawOrder = () => {
+  $('promoMsg').textContent = promoSay ? t(...promoSay) : '';
+  $('noItem').hidden = !!sel; $('order').hidden = !sel;
+  if (!sel) return;
+  if (!(sel.v in sel.it.vol)) sel.v = sel.it.pick;
+  const { it, v } = sel, base = it.vol[v];
+  $('oImg').innerHTML = pic(it.img, it.name[L]);
+  $('oName').textContent = it.name[L];
+  $('oVol').innerHTML = volHtml(it, v);
+  $('oQty').textContent = qty; $('minus').disabled = qty < 2;
+  $('calc').innerHTML = line(t('base', ml(v)), som(base))
+    + line(t('disc'), live(it) ? som(now(it, v)) : t('noDisc'))
+    + line(t('after'), promo ? som(price1()) : t('noPromo'))
+    + line(t('total', qty), som(price1() * qty));
+};
+$('oVol').onclick = e => {
+  const v = e.target.dataset.v; if (!v) return;
+  sel.v = sel.it.pick = v; drawOrder(); drawCards();
+  $('oVol').querySelector('.on').focus();
+};
+$('minus').onclick = () => { if (qty > 1) qty--; drawOrder(); };
+$('plus').onclick = () => { if (qty < 99) qty++; drawOrder(); };
+$('promoForm').onsubmit = e => {
+  e.preventDefault();
+  const code = $('promo').value.trim();
+  promo = null; promoSay = ['pEmpty'];
+  if (!code) return drawOrder();
+  busy(e.submitter || $('promoForm').querySelector('button'), async () => {
+    try { promo = await api('promo', { code }); promoSay = ['pOk', promo.pct]; }
+    catch (x) { if (x.err !== 'pBad' && x.err !== 'pOld') throw x; promoSay = [x.err]; }
+    finally { if (!promo && promoSay[0] === 'pEmpty') promoSay = null; drawOrder(); }
+  });
+};
+$('send').onclick = e => {
+  if (!me) { back = true; go('profil'); return toast(t('needLogin')); }
+  busy(e.currentTarget, async () => {
+    try {
+      takeOrders((await api('buyurtma', { item: sel.it.id, ml: +sel.v, qty, promo: promo?.code, sum: price1() * qty })).orders);
+      sel = promo = promoSay = null; $('promo').value = '';
+      drawOrder(); drawOrders(); scrolls.profil = 0; go('profil'); toast(t('placed'));
+    } catch (x) {
+      if (x.err === 'pOld' || x.err === 'pBad') { promo = null; promoSay = [x.err]; }
+      if (x.err === 'login') me = null;
+      if (['price', 'gone', 'pOld', 'pBad'].includes(x.err)) await reload();
+      drawAll(); throw x;
+    }
+  });
+};
+
+// BUYURTMA HOLATI: -1 to'lov kutilmoqda, 0 to'landi, 1 qidirilmoqda, 2 tayyorlanmoqda, 3 tayyor, 4 topshirildi
+const takeOrders = list => { const was = Object.fromEntries(orders.map(o => [o.n, o.shown])); orders = list; orders.forEach(o => o.shown = was[o.n]); };
+const ROW = 66, X = [26, 84], ny = i => 30 + i * ROW;
+const road = [0, 1, 2].map(i => `C${X[i % 2]} ${ny(i) + 40} ${X[(i + 1) % 2]} ${ny(i + 1) - 40} ${X[(i + 1) % 2]} ${ny(i + 1)}`).join('');
+const fill = s => s < 0 ? 0 : s === 1 || s === 2 ? s + .5 : s;   // ish ketayotgan bo'lsa, chiziq keyingi tugunga qarab to'lib turadi
+const trackHtml = o => `<div class="track"><svg viewBox="0 0 112 ${ny(3) + 30}" width="112" height="${ny(3) + 30}" aria-hidden="true">
+  <path class="r0" d="M${X[0]} ${ny(0)}${road}"/><path class="r1" data-n="${o.n}" pathLength="3" stroke-dasharray="3 9" stroke-dashoffset="${3 - fill(o.shown ?? -1)}" style="opacity:${o.step < 0 ? 0 : 1}" d="M${X[0]} ${ny(0)}${road}"/>
+  ${[0, 1, 2, 3].map(i => `<g class="${i < o.step || o.step === 3 ? 'done' : i === o.step ? 'cur' : ''}" transform="translate(${X[i % 2]} ${ny(i)})"><circle class="halo" r="19"/><circle class="node" r="15"/>${i < o.step || o.step === 3 ? '<path d="M-6 0l4 5 8-9"/>' : `<text y="5">${i + 1}</text>`}</g>`).join('')}</svg>
+  <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${t('st' + i)}</li>`).join('')}</ol></div>`;
+const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${ml(o.ml)} × ${o.qty} = <b>${som(o.sum)}</b></p>`;
+const stText = o => o.off ? t('offd') : o.step < 0 ? t('waitPay') : t('st' + o.step);
+const contacts = () => [
+  shop.phone && `<a href="tel:${esc(shop.phone.replace(/[^\d+]/g, ''))}">${esc(shop.phone)}</a>`,
+  shop.tg && `<a href="https://t.me/${esc(shop.tg)}" target="_blank" rel="noopener">Telegram: @${esc(shop.tg)}</a>`].filter(Boolean).join('') || `<p>${t('noContact')}</p>`;
+const drawOrders = () => {
+  $('myOrders').innerHTML = `<div class="box"><h2>${t('mine')}</h2>${orders.length ? '' : `<p class="s">${t('noOrders')}</p>`}</div>` + orders.map(o => `<article class="box">
+    <div class="item"><div class="img small">${pic(o.img, o.name[L])}</div><div>${orderInfo(o)}${o.off || o.step < 0 || o.step > 3 ? `<p class="s wait">${stText(o)}</p>` : ''}</div></div>
+    ${o.off || o.step > 3 ? '' : trackHtml(o)}
+    ${o.off || o.step > 3 ? '' : o.code ? `<h2>${t('code')}</h2><button class="code" data-code="${esc(o.code)}">${esc(o.code)}</button><small>${t('tapCopy')}</small>`
+      : `<h2>${t('payHow')}</h2><p class="pre">${esc(shop.pay || t('payAsk'))}</p><div class="links">${contacts()}</div><p class="s" style="margin-top:8px">${t('codeLater')}</p>`}</article>`).join('');
+  if (view === 'profil' && me) flow();
+};
+// Chiziqni avvalgi holatdan yangisiga oqizib to'ldiradi
+const flow = () => requestAnimationFrame(() => requestAnimationFrame(() => $('myOrders').querySelectorAll('.r1').forEach(p => { const o = orders.find(x => x.n === +p.dataset.n); if (o) { p.style.strokeDashoffset = 3 - fill(o.step); o.shown = o.step; } })));
+$('myOrders').onclick = async e => {
+  const c = e.target.dataset.code; if (!c) return;
+  try { await navigator.clipboard.writeText(c); toast(t('copied', c)); }
+  catch { toast(t('noCopy', c)); }
+};
+
+// PROFIL
+const AVA = $('ava').innerHTML;
+const drawUser = () => {
+  $('uName').textContent = me ? me.name : t('guest');
+  $('uId').textContent = me ? 'ID: ' + me.id : t('notIn');
+  $('ava').innerHTML = me?.photo ? pic(me.photo, me.name) : AVA;
+  $('login').hidden = !!me; $('myOrders').hidden = !me; $('logout').hidden = !me; $('ownerBox').hidden = !admin;
+  if (me) $('tgBox').hidden = true;
+  $('contacts').innerHTML = contacts();
+};
+const drawer = open => { $('drawer').hidden = !open; $('burger').setAttribute('aria-expanded', open); };
+$('burger').onclick = () => drawer($('drawer').hidden);
+
+// TELEGRAM ORQALI KIRISH
+let wait = null, asking = false;
+const showLogin = () => { $('tgBox').hidden = !wait; if (wait) { $('tgNum').textContent = wait.num; $('tgOpen').href = wait.url; } };
+$('login').onclick = e => busy(e.currentTarget, async () => { wait = { ...await api('kirish', { lang: L }), back }; try { sessionStorage.setItem('up-kirish', JSON.stringify(wait)); } catch {} showLogin(); });
+const endLogin = () => { wait = null; try { sessionStorage.removeItem('up-kirish'); } catch {} showLogin(); };
+const askLogin = async () => {
+  if (!wait || asking || document.hidden) return;
+  asking = true;
+  try {
+    const { state } = await api('kirish/holat', { key: wait.key });
+    if (state === 'old') { endLogin(); toast(t('loginOld')); }
+    if (state === 'ok') { const b = wait.back; endLogin(); await reload(); drawAll(); toast(t('welcome')); if (b && sel) go('buyurtma'); back = false; }
+  } catch {} finally { asking = false; }
+};
+setInterval(askLogin, 2000);
+$('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; drawer(false); drawAll(); });
+
+// MAVZU
+const mark = (box, on) => [...$(box).children].forEach(b => { const x = on(b); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
+const skin = s => {
+  document.documentElement.dataset.skin = s;
+  document.querySelector('[name=theme-color]').content = s === 'pushti' ? '#f4b0cc' : '#12593d';
+  mark('skins', b => b.dataset.s === s);
+};
+$('skins').onclick = e => { const s = e.target.dataset.s; if (s) { skin(s); save('up-mavzu', s); } };
+
+// ADMIN PANEL
+let aData = { orders: [], promos: [] }, aImg = null;
+const num = x => /^\d+$/.test(x.trim()) ? +x : 0;
+const adm = (what, body) => api('admin/' + what, body);
+const aIt = () => items.find(i => i.id === +$('aItem').value);
+const drawAOrders = () => $('aOrders').innerHTML = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
+  <p class="s">${esc(o.who)}${o.uname ? ` · <a href="https://t.me/${esc(o.uname)}" target="_blank" rel="noopener">@${esc(o.uname)}</a>` : ''}${o.promo ? ' · ' + esc(o.promo) : ''}</p>
+  <p class="s">${t('status')}: <b>${stText(o)}</b>${o.code ? ` · ${t('code')}: <b>${esc(o.code)}</b>` : ''}</p>
+  ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}">${t('do' + (o.step + 1))}</button><button data-off="${o.n}">${t('cancel')}</button></div>`}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`;
+const drawPromos = () => $('aPromos').innerHTML = aData.promos.map(p => `<div class="row arow"><span><b>${esc(p.code)}</b> −${p.pct}%<br><small>${clock() > p.till ? t('pOld') : until(p.till)}</small></span><button data-del="${esc(p.code)}">${t('del')}</button></div>`).join('');
+const drawAAds = () => $('aAds').innerHTML = ads.map(a => `<div class="row arow"><div class="img thumb">${pic(a.img, t('ad'))}</div><button data-del="${a.id}">${t('del')}</button></div>`).join('');
+const drawAShop = () => { $('aPhone').value = shop.phone || ''; $('aTg').value = shop.tg || ''; $('aPay').value = shop.pay || ''; };
+const rowHtml = (v, p) => `<div class="row arow vrow"><input inputmode="numeric" value="${v}" placeholder="${t('volMl')}" aria-label="${t('volMl')}"><input inputmode="numeric" value="${p}" placeholder="${t('priceSom')}" aria-label="${t('priceSom')}"><button type="button" aria-label="${t('del')}">✕</button></div>`;
+const drawAPic = () => $('aPic').innerHTML = pic(aImg, t('photo'));
+const drawItem = () => {
+  const it = aIt();
+  [0, 1, 2].forEach(i => $('aN' + i).value = it ? i && it.name[i] === it.name[0] ? '' : it.name[i] : '');
+  aImg = it?.img ?? null; $('aFile').value = ''; drawAPic();
+  $('aRatio').value = it?.ratio || '1/1'; $('aPic').style.aspectRatio = $('aRatio').value;
+  $('aRows').innerHTML = it ? Object.entries(it.vol).map(([v, p]) => rowHtml(v, p)).join('') : [3, 6, 12].map(v => rowHtml(v, '')).join('');
+  $('aPct').value = it?.off?.pct || ''; $('aTill').value = dayOf(it?.off?.to); $('aDel').hidden = !it;
+};
+const drawItemList = id => { $('aItem').innerHTML = `<option value="0">${t('newItem')}</option>` + items.map(i => `<option value="${i.id}">${esc(i.name[L])}</option>`).join(''); $('aItem').value = items.some(i => i.id === +id) ? id : 0; };
+const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawItemList($('aItem').value); drawItem(); };
+const openAdmin = async () => {
+  $('aNo').hidden = admin || !ready; $('aAll').hidden = !admin;
+  if (admin) try { aData = await api('admin'); drawAdmin(); } catch (e) { fail(e); }
+};
+// Muhim tugma: ikkinchi bosishda ishlaydi
+const twice = (b, f) => { if (b.dataset.sure) return busy(b, f); const x = b.textContent; b.dataset.sure = 1; b.textContent = t('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = x; } }, 3500); };
+$('aOrders').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const run = f => async () => { try { aData = await f(); toast(t('saved')); } catch (x) { if (x.err === 'moved') aData = await api('admin'); throw x; } finally { drawAOrders(); } };
+  if (b.dataset.next) busy(b, run(() => adm('keyingi', { n: +b.dataset.next, step: +b.dataset.step })));
+  else twice(b, run(() => adm('bekor', { n: +b.dataset.off })));
+};
+$('aItem').onchange = drawItem;
+$('aRatio').onchange = () => $('aPic').style.aspectRatio = $('aRatio').value;
+$('aRows').onclick = e => { if (e.target.matches('button')) e.target.closest('.vrow').remove(); };
+$('aMore').onclick = () => { $('aRows').insertAdjacentHTML('beforeend', rowHtml('', '')); $('aRows').lastElementChild.querySelector('input').focus(); };
+// Rasm telefonda kichraytirilib yuboriladi
+const upload = async (file, max) => {
+  let blob;
+  try {
+    const im = await createImageBitmap(file), k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .84));
+  } catch { throw { err: 'img' }; }
+  return (await api('admin/rasm', blob, true)).id;
+};
+$('aFile').onchange = () => { const f = $('aFile').files[0]; if (f) busy($('aSave'), async () => { aImg = await upload(f, 900); drawAPic(); }); };
+const changed = d => { d.items.forEach(i => i.pick = Object.keys(i.vol)[0]); items = d.items; if (sel) sel.it = items.find(i => i.id === sel.it.id); if (!sel?.it) sel = null; drawCards(); drawOrder(); };
+$('aForm').onsubmit = e => {
+  e.preventDefault();
+  busy($('aSave'), async () => {
+    const vol = [...$('aRows').children].map(r => [...r.querySelectorAll('input')].map(i => i.value)).filter(([v, p]) => v.trim() && p.trim() || p.trim()).map(r => r.map(num));
+    const pct = $('aPct').value.trim();
+    if (pct && !num(pct)) throw { err: 'aPct' };
+    const d = await adm('atir', { id: +$('aItem').value || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, img: aImg, vol, pct: num(pct), till: dayEnd($('aTill').value) });
+    changed(d); drawItemList(d.id); drawItem(); toast(t('saved'));
+  });
+};
+$('aDel').onclick = e => twice(e.currentTarget, async () => { changed(await adm('atir-ochir', { id: +$('aItem').value })); drawItemList(0); drawItem(); toast(t('gonned')); });
+$('aPromoForm').onsubmit = e => {
+  e.preventDefault();
+  busy($('aPromoAdd'), async () => { aData = await adm('promo', { code: $('apCode').value, pct: num($('apPct').value), till: dayEnd($('apTill').value) }); $('aPromoForm').reset(); drawPromos(); toast(t('saved')); });
+};
+$('aPromos').onclick = e => { const b = e.target.closest('button'); if (b) twice(b, async () => { aData = await adm('promo-ochir', { code: b.dataset.del }); drawPromos(); }); };
+$('aAds').onclick = e => { const b = e.target.closest('button'); if (b) twice(b, async () => { ads = (await adm('reklama-ochir', { id: +b.dataset.del })).ads; drawAAds(); drawAds(); }); };
+$('adFile').onchange = () => { const f = $('adFile').files[0]; $('adFile').disabled = false; if (f) busy($('adFile'), async () => { try { ads = (await adm('reklama', { img: await upload(f, 1280) })).ads; drawAAds(); drawAds(); toast(t('saved')); } finally { $('adFile').value = ''; } }); };
+$('aShop').onsubmit = e => {
+  e.preventDefault();
+  busy($('aShopSave'), async () => { shop = (await adm('dokon', { phone: $('aPhone').value, tg: $('aTg').value, pay: $('aPay').value })).shop; drawAShop(); drawUser(); drawOrders(); toast(t('saved')); });
+};
+
+// TIL
+const drawAll = () => {
+  document.documentElement.lang = ['uz-Latn', 'uz-Cyrl', 'ru'][L];
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
+  document.querySelectorAll('[data-al]').forEach(e => e.setAttribute('aria-label', t(e.dataset.al)));
+  mark('langs', b => +b.dataset.l === L);
+  drawAds(); drawCards(); drawOrder(); drawUser(); drawOrders(); if (admin) drawAdmin();
+};
+$('langs').onclick = e => { const l = e.target.dataset.l; if (l) { L = +l; save('up-til', l); drawAll(); } };
+
+// OYNALAR
+const views = ['katalog', 'buyurtma', 'profil', 'admin'];
+const go = v => { if (location.hash.slice(1) === v) show(); else location.hash = v; };
+const show = () => {
+  const h = location.hash.slice(1), v = views.includes(h) ? h : 'katalog';
+  if (v !== view) scrolls[view] = scrollY;
+  view = v;
+  for (const n of views) $('v-' + n).hidden = n !== v;
+  document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === (v === 'admin' ? 'profil' : v); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  if (v === 'buyurtma') drawOrder();
+  if (v === 'profil' && me) { flow(); refresh(); }
+  if (v === 'admin') openAdmin();
+  scrollTo(0, scrolls[v] || 0);
+};
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+addEventListener('hashchange', show);
+
+// Holatlar o'zi yangilanib turadi
+const refresh = async () => {
+  if (document.hidden || !me) return;
+  try {
+    if (view === 'profil') { const d = (await api('buyurtmalar')).orders, key = x => JSON.stringify(x.map(o => [o.n, o.step, o.off])); if (key(d) !== key(orders)) { takeOrders(d); drawOrders(); } }
+    if (view === 'admin' && admin && !$('aOrders').querySelector('[data-sure],:disabled')) { const d = await api('admin'); if (JSON.stringify(d.orders) !== JSON.stringify(aData.orders)) { aData.orders = d.orders; drawAOrders(); } }
+  } catch {}
+};
+setInterval(refresh, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { askLogin(); refresh(); } });
+
+// Chegirma muddati tugasa, narx o'zi asliga qaytadi
+const state = () => items.map(i => !!live(i)).join();
+let was = state();
+setInterval(() => { const s = state(); if (s !== was) { was = s; drawCards(); if (view === 'buyurtma') drawOrder(); } }, 1000);
+
+// OLTIN ZARRACHALAR: matn ostida turadi, sekundiga 24 kadr, ekran yopilsa to'xtaydi
+{
+  const c = $('dust'), g = c.getContext('2d'), dot = document.createElement('canvas');
+  dot.width = dot.height = 32;
+  const d = dot.getContext('2d'), r = d.createRadialGradient(13, 12, 0, 16, 16, 15);
+  r.addColorStop(0, '#fffbe6'); r.addColorStop(.3, '#f6dc8c'); r.addColorStop(.65, '#b98527'); r.addColorStop(.8, 'rgba(140,95,25,.45)'); r.addColorStop(1, 'rgba(140,95,25,0)');
+  d.fillStyle = r; d.fillRect(0, 0, 32, 32);
+  const R = Math.random;
+  let W, H, ps = [], raf = 0, last = 0;
+  const size = () => {
+    const k = Math.min(devicePixelRatio || 1, 2), w = innerWidth;
+    if (w !== W) ps = Array.from({ length: Math.min(260, Math.round(110 + w / 8)) }, () => {
+      const e = R() ** 2 * .2; // chetga yaqin
+      return { x: R() < .6 ? (R() < .5 ? e : 1 - e) : R(), y: R(), r: 1 + R() ** 3 * 2.6, v: .004 + R() * .01, a: R() * 6.3, s: .2 + R() * .5, m: 4 + R() * 12 };
+    });
+    W = w; H = innerHeight; c.width = W * k; c.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); draw(last);
+  };
+  const draw = ms => {
+    const s = ms / 1000; g.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      const y = ((p.y - s * p.v) % 1 + 1) % 1 * (H + 20) - 10, x = p.x * W + Math.sin(s * p.s + p.a) * p.m;
+      g.globalAlpha = .6 + .4 * Math.sin(s * p.s * 3 + p.a); g.drawImage(dot, x - p.r, y - p.r, p.r * 2, p.r * 2);
+    }
+  };
+  const loop = ms => { raf = requestAnimationFrame(loop); if (ms - last > 40) { last = ms; draw(ms); } };
+  const run = () => { cancelAnimationFrame(raf); if (!calm.matches && !document.hidden) raf = requestAnimationFrame(loop); };
+  size(); run();
+  addEventListener('resize', size); document.addEventListener('visibilitychange', run); calm.addEventListener('change', run);
+}
+
+const boot = async () => {
+  $('oops').hidden = true;
+  try { await reload(); drawAll(); show(); } catch { $('oops').hidden = false; $('none').hidden = true; }
+};
+$('again').onclick = boot;
+skin(document.documentElement.dataset.skin); drawAll(); show();
+try { wait = JSON.parse(sessionStorage.getItem('up-kirish')); showLogin(); } catch {}
+boot();
+}
+</script>
+</body>
+</html>

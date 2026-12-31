@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "umar-parfum",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/rasm/*"] },
+  // Baza: bitta SQLite, Cloudflare o'zi yaratadi
+  "durable_objects": { "bindings": [{ "name": "DOKON", "class_name": "Dokon" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dokon"] }],
+  // BOT_TOKEN va ADMIN_ID Cloudflare'da "Secret" qilib kiritiladi, bu yerga yozilmaydi
+  "keep_vars": true
+}
