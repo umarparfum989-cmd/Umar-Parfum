@@ -96,7 +96,11 @@ try {
   await wait(300);
   assert.ok(sent.some(x => x.chat_id === 777 && /Yangi!/.test(x.text))); assert.ok(sent.some(x => x.chat_id === 5 && x.text.includes(o.code)));
   // do'kon, chiqish, urinishlar chegarasi
-  assert.equal((await a('admin/dokon', { phone: 'abc' })).err, 'aPhone'); assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'https://t.me/namuna_dokon', pay: 'Namuna' })).shop.tg, 'namuna_dokon');
+  assert.equal((await a('admin/dokon', { phone: 'abc' })).err, 'aPhone'); assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'https://t.me/namuna_dokon' })).shop.tg, 'namuna_dokon');
+  assert.equal((await a('admin/tolov', { pays: [{ name: 'MBank' }] })).err, 'aPayBad'); assert.equal((await u('admin/tolov', { pays: [] })).s, 403);
+  await a('admin/tolov', { pays: [{ name: 'MBank', num: '0555 000 000', who: 'Namuna' }], pay: 'Chekni yuboring' });
+  assert.equal((await a('admin/dokon', { phone: '+996 555 000000', tg: 'namuna_dokon' })).shop.pays.length, 1); // do'konni saqlash to'lovni o'chirmaydi
+  assert.equal((await u('boshlash')).shop.pays[0].num, '0555 000 000'); assert.equal((await g('boshlash')).shop.pays, undefined);
   const old = client(); await enter(old, 6); await old('chiqish', {}); assert.equal((await old('boshlash')).me, null);
   let many; for (let i = 0; i < 16; i++) many = await g('promo', { code: 'YOQ' }); assert.equal(many.err, 'many');
   console.log('HAMMASI TO‘G‘RI');

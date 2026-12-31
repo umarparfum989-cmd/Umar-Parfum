@@ -139,9 +139,13 @@ export class Dokon extends DurableObject {
   start(me) {
     return {
       now: Date.now(), items: this.items(), ads: this.all('SELECT * FROM ads ORDER BY id'),
-      shop: { phone: '', tg: '', pay: '', ...this.get('shop') },
+      shop: this.shop(me),
       me: me ? { id: me.id, name: me.name, photo: me.photo } : null, admin: this.isAdmin(me?.id), orders: me ? this.orders(me.id) : [],
     };
+  }
+  shop(me) { // to'lov raqamlari faqat kirgan odamga
+    const s = { phone: '', tg: '', pay: '', pays: [], ...this.get('shop') };
+    return me ? s : { phone: s.phone, tg: s.tg };
   }
   promo(code) {
     const r = this.one('SELECT * FROM promos WHERE code=?', str(code, 30).toUpperCase()) || bad('pBad');
@@ -233,7 +237,12 @@ export class Dokon extends DurableObject {
         const phone = str(b.phone, 30), tg = str(b.tg, 60).replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, '');
         if (phone && !/^\+?[\d\s()-]{5,}$/.test(phone)) bad('aPhone');
         if (tg && !/^\w{4,32}$/.test(tg)) bad('aTg');
-        this.set('shop', { phone, tg, pay: str(b.pay, 600) }); return { shop: this.get('shop') };
+        this.set('shop', { ...this.get('shop'), phone, tg }); return { shop: this.shop(true) };
+      }
+      case 'tolov': {
+        if (!Array.isArray(b.pays) || b.pays.length > 6) bad('bad');
+        const pays = b.pays.map(p => ({ name: str(p?.name, 40) || bad('aPayBad'), num: str(p.num, 40) || bad('aPayBad'), who: str(p.who, 60) }));
+        this.set('shop', { ...this.get('shop'), pays, pay: str(b.pay, 600) }); return { shop: this.shop(true) };
       }
       default: bad('bad', 404);
     }
