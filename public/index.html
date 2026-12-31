@@ -78,7 +78,7 @@ hr{border:0;height:1.2px;background:var(--gold);margin:0 0 12px}
 .vol button{flex:1 0 44px;padding:0;font-size:14px;white-space:nowrap}
 .price b{display:block;font-size:20px;font-weight:800}
 .price s,.price span{font-size:14px;margin-right:6px}
-.price .pct{display:inline-block;font-weight:800;padding:0 6px;border-radius:6px;color:#fff;background:var(--on);margin:0}
+.pct{display:inline-block;font-weight:800;padding:0 6px;border-radius:6px;color:#fff;background:var(--on);margin:0}
 .card .main{font-size:14px;padding:0 2px}
 
 .item{display:flex;gap:12px}
@@ -161,6 +161,14 @@ a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoratio
 #fNum{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#c4232f;border:1.500px solid #fff;font-size:14px;line-height:19px}
 #fBox{margin:0 0 12px}
 .card .tags{font-size:14px;line-height:1.25;margin-top:-4px}
+.longs{display:grid;gap:10px;margin-top:12px}
+.longs button{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px;font-size:17px;text-align:left;border-radius:16px;border-width:1.8px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.longs .ic{width:32px;height:32px;flex:none}.longs span{flex:1}
+.longs button::after{content:"";width:9px;height:9px;flex:none;border:solid #f6e3a1;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.longs b,.menu i b{min-width:25px;height:25px;padding:0 6px;border-radius:13px;background:#c4232f;color:#fff;border:2px solid #fff;font:800 14px/21px Manrope,sans-serif;text-align:center}
+.menu i{position:relative}.menu i b{position:absolute;left:14px;top:-5px}
+#aCodeForm button{flex:none;padding:0 16px}#aCode{letter-spacing:3px;font-weight:800;text-transform:uppercase}#aCode::placeholder{opacity:.45}
+.track li button{width:100%;min-height:52px;font-size:16px;line-height:1.2}
 #getHelp{white-space:pre-line;margin-top:12px}
 #tgBox{padding:24px 16px;gap:12px}
 #tgNum{font-size:52px;line-height:1;font-weight:800}
@@ -243,7 +251,6 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <button data-d="til" aria-expanded="false"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12l18 .01M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg></i><span data-t="lang"></span></button>
         <button data-d="manzil" aria-expanded="false"><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 21c-4-5-7-8-7-11.500a7 7 0 0 1 14 0C19 13 16 16 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></i><span data-t="addrS"></span></button>
         <button data-d="aloqa" aria-expanded="false"><i><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3c0 2-1.500 3-3 3C10 20.500 3.500 14 3 6c0-1.500 1-3 3-3z"/></svg></i><span data-t="contactT"></span></button>
-        <button id="ownerBox" data-go="admin" hidden><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span data-t="adminS"></span></button>
         <button id="logout" hidden><i><svg class="ic" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M9 12l10 .01"/></svg></i><span data-t="logout"></span></button>
       </div>
       <div class="row" id="skins" data-pane="mavzu" hidden><button data-s="yashil" data-t="green"></button><button data-s="pushti" data-t="pink"></button></div>
@@ -263,13 +270,18 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <div class="box row"><h1 id="aTitle"></h1><button id="aBack" data-t="back"></button></div>
     <p class="box empty" id="aNo" data-t="noAdmin" hidden></p>
     <div id="aAll" hidden>
-      <div class="box tiles" data-p="admin">
-        <button data-go="admin-buyurtmalar"><i><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.5 10.5V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b id="aNew" hidden></b></i><span data-t="orders"></span></button>
-        <button data-go="admin-atirlar"><i><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM7 10.500C7 8.500 8.500 7 10 7h4c1.500 0 3 1.500 3 3.500V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM12 11v6M9 14h6"/></svg></i><span data-t="perfumes"></span></button>
-        <button data-go="admin-tolov"><i><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10l18 .01M7 15h4"/></svg></i><span data-t="payT"></span></button>
-        <button data-go="admin-reklama"><i><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M4 18l5.500-5 4 3.500 3-2.500 4 3.500"/></svg></i><span data-t="ad"></span></button>
-        <button data-go="admin-promo"><i><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16v3.500a1.800 1.800 0 0 0 0 3.500V17H4v-3a1.800 1.800 0 0 0 0-3.500zM10 14.500l4-5"/></svg></i><span data-t="promos"></span></button>
-        <button data-go="admin-dokon"><i><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg></i><span data-t="shopS"></span></button>
+      <form class="box" id="aCodeForm" data-p="admin">
+        <h2><label for="aCode" data-t="codeIn"></label></h2><small data-t="codeHint"></small>
+        <div class="row" style="margin-top:8px"><input id="aCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4XP"><button id="aFind" data-t="find"></button></div>
+      </form>
+      <div class="box" id="aFound" data-p="admin" hidden></div>
+      <div class="longs" data-p="admin">
+        <button data-go="admin-buyurtmalar"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.5 10.5V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-t="orders"></span><b id="aNew2" hidden></b></button>
+        <button data-go="admin-atirlar"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM7 10.500C7 8.500 8.500 7 10 7h4c1.500 0 3 1.500 3 3.500V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM12 11v6M9 14h6"/></svg><span data-t="perfumes"></span></button>
+        <button data-go="admin-tolov"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10l18 .01M7 15h4"/></svg><span data-t="payT"></span></button>
+        <button data-go="admin-reklama"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M4 18l5.500-5 4 3.500 3-2.500 4 3.500"/></svg><span data-t="ad"></span></button>
+        <button data-go="admin-promo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16v3.500a1.800 1.800 0 0 0 0 3.500V17H4v-3a1.800 1.800 0 0 0 0-3.500zM10 14.500l4-5"/></svg><span data-t="promos"></span></button>
+        <button data-go="admin-dokon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg><span data-t="shopS"></span></button>
       </div>
       <div class="box" data-p="admin-buyurtmalar"><div id="aOrders"></div></div>
       <div data-p="admin-atirlar"><button class="main" id="aNewItem" style="margin-top:12px" data-t="newItem"></button><div id="aItems"></div></div>
@@ -319,6 +331,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
   <button data-go="katalog"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM7 10.5C7 8.500 8.500 7 10 7h4c1.500 0 3 1.500 3 3.500V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM7 14c3-1.500 7 1.500 10 0"/></svg><span data-t="catalog"></span></button>
   <button data-go="buyurtma"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-t="order"></span></button>
   <button data-go="profil"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/></svg><span data-t="profile"></span></button>
+  <button id="mAdmin" data-go="admin" hidden><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b id="aNew" hidden></b></i><span data-t="adminS"></span></button>
 </nav>
 <div id="toast" role="status" hidden></div>
 
@@ -397,7 +410,8 @@ const T = {
   filter: ['Filtr', 'Филтр', 'Фильтр'], scent: ['Hidi', 'Ҳиди', 'Аромат'], season: ['Fasli', 'Фасли', 'Сезон'], seasonHint: ['Mos fasllarning hammasini belgilang', 'Мос фаслларнинг ҳаммасини белгиланг', 'Отметьте все подходящие сезоны'], clear: ['Filtrni tozalash', 'Филтрни тозалаш', 'Сбросить фильтр'],
   otkir: ['O‘tkir', 'Ўткир', 'Резкий'], shirin: ['Shirin', 'Ширин', 'Сладкий'], yengil: ['Yengil', 'Енгил', 'Лёгкий'], gulli: ['Gulli', 'Гулли', 'Цветочный'], mevali: ['Mevali', 'Мевали', 'Фруктовый'], yogoch: ['Yog‘ochli', 'Ёғочли', 'Древесный'],
   bahor: ['Bahor', 'Баҳор', 'Весна'], yoz: ['Yoz', 'Ёз', 'Лето'], kuz: ['Kuz', 'Куз', 'Осень'], qish: ['Qish', 'Қиш', 'Зима'],
-  addrS: ['Manzil', 'Манзил', 'Адрес'], adminS: ['Admin', 'Админ', 'Админ'],
+  addrS: ['Manzil', 'Манзил', 'Адрес'], adminS: ['Admin', 'Админ', 'Админ'], codeIn: ['Mijoz kodi', 'Мижоз коди', 'Код клиента'], find: ['Topish', 'Топиш', 'Найти'], codeHint: ['Mijoz bergan 6 belgili kodni shu yerga qo‘ying', 'Мижоз берган 6 белгили кодни шу ерга қўйинг', 'Вставьте сюда 6-значный код клиента'],
+  codeBad: ['Bunday kodli buyurtma yo‘q', 'Бундай кодли буюртма йўқ', 'Заказа с таким кодом нет'], tapStep: ['Bajarilgan ishni bosing, mijoz profilida ham o‘zgaradi', 'Бажарилган ишни босинг, мижоз профилида ҳам ўзгаради', 'Нажимайте этап, клиент увидит его в профиле'], newOrd: ['Yangi buyurtma keldi', 'Янги буюртма келди', 'Поступил новый заказ'],
   perfumes: ['Atirlar', 'Атирлар', 'Ароматы'], payT: ['To‘lov usuli', 'Тўлов усули', 'Оплата'], shopS: ['Do‘kon', 'Дўкон', 'Магазин'], noOff: ['Chegirmasiz', 'Чегирмасиз', 'Без скидки'],
   payHint: ['Mijoz pulni qayerga o‘tkazishini shu yerga yozing', 'Мижоз пулни қаерга ўтказишини шу ерга ёзинг', 'Укажите, куда клиент переводит деньги'],
   payAdd: ['+ To‘lov usuli qo‘shish', '+ Тўлов усули қўшиш', '+ Добавить способ оплаты'], payName: ['Nomi, masalan MBank', 'Номи, масалан MBank', 'Название, например MBank'], payNum: ['Raqami', 'Рақами', 'Номер'], payWho: ['Egasining ismi, ixtiyoriy', 'Эгасининг исми, ихтиёрий', 'Имя владельца, не обязательно'],
@@ -546,6 +560,8 @@ $('dots').onclick = e => { const b = e.target.closest('button'); if (b) { touche
 setInterval(() => { if (view === 'katalog' && A.children.length > 1 && !document.hidden && !calm.matches && Date.now() - touched > 5000) slide(cur() + 1); }, 4000);
 
 // BUYURTMA (bu yerdagi hisob ko'rsatish uchun, oxirgi so'z serverniki)
+const less = p => p ? `<b class="pct s">−${p}%</b> ` : '';
+const offPct = (was, sum) => sum < was ? Math.max(1, Math.round((was - sum) * 100 / was)) : 0;
 const line = (a, b) => `<div class="row line"><span>${a}</span><span>${b}</span></div>`;
 const price1 = () => { const d = now(sel.it, sel.v); return promo ? cut(d, promo.pct) : d; };
 const drawOrder = () => {
@@ -559,9 +575,9 @@ const drawOrder = () => {
   $('oVol').innerHTML = volHtml(it, v);
   $('oQty').textContent = qty; $('minus').disabled = qty < 2;
   $('calc').innerHTML = line(t('base', ml(v)), som(base))
-    + line(t('disc'), live(it) ? som(now(it, v)) : t('noDisc'))
-    + line(t('after'), promo ? som(price1()) : t('noPromo'))
-    + line(t('total', qty), som(price1() * qty));
+    + line(t('disc'), live(it) ? less(it.off.pct) + som(now(it, v)) : t('noDisc'))
+    + line(t('after'), promo ? less(promo.pct) + som(price1()) : t('noPromo'))
+    + line(t('total', qty), less(offPct(base, price1())) + som(price1() * qty));
 };
 $('oVol').onclick = e => {
   const v = e.target.dataset.v; if (!v) return;
@@ -602,11 +618,11 @@ const takeOrders = list => { const was = Object.fromEntries(orders.map(o => [o.n
 const ROW = 66, X = [26, 84], ny = i => 30 + i * ROW;
 const road = [0, 1, 2].map(i => `C${X[i % 2]} ${ny(i) + 40} ${X[(i + 1) % 2]} ${ny(i + 1) - 40} ${X[(i + 1) % 2]} ${ny(i + 1)}`).join('');
 const fill = s => s < 0 ? 0 : s === 1 || s === 2 ? s + .5 : s;   // ish ketayotgan bo'lsa, chiziq keyingi tugunga qarab to'lib turadi
-const trackHtml = o => `<div class="track"><svg viewBox="0 0 112 ${ny(3) + 30}" width="112" height="${ny(3) + 30}" aria-hidden="true">
+const trackHtml = (o, tap) => `<div class="track"><svg viewBox="0 0 112 ${ny(3) + 30}" width="112" height="${ny(3) + 30}" aria-hidden="true">
   <path class="r0" d="M${X[0]} ${ny(0)}${road}"/><path class="r1" data-n="${o.n}" pathLength="3" stroke-dasharray="3 9" stroke-dashoffset="${3 - fill(o.shown ?? -1)}" style="opacity:${o.step < 0 ? 0 : 1}" d="M${X[0]} ${ny(0)}${road}"/>
   ${[0, 1, 2, 3].map(i => `<g class="${i < o.step || o.step === 3 ? 'done' : i === o.step ? 'cur' : ''}" transform="translate(${X[i % 2]} ${ny(i)})"><circle class="halo" r="19"/><circle class="node" r="15"/>${i < o.step || o.step === 3 ? '<path d="M-6 0l4 5 8-9"/>' : `<text y="5">${i + 1}</text>`}</g>`).join('')}</svg>
-  <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${t('st' + i)}</li>`).join('')}</ol></div>`;
-const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${ml(o.ml)} × ${o.qty} = <b>${som(o.sum)}</b></p>`;
+  <ol>${[0, 1, 2, 3].map(i => `<li class="${i === o.step ? 'cur' : ''}"${i === o.step ? ' aria-current="step"' : ''}>${tap && i === o.step + 1 ? `<button data-next="${o.n}" data-step="${o.step}">${t('st' + i)}</button>` : t('st' + i)}</li>`).join('')}</ol></div>`;
+const orderInfo = o => `<h2>№${o.n}. ${esc(o.name[L])}</h2><p class="s">${ml(o.ml)} × ${o.qty} = ${o.sum < o.was ? `<s>${som(o.was)}</s> ` : ''}<b>${som(o.sum)}</b> ${less(offPct(o.was, o.sum))}</p>`;
 const stText = o => o.off ? t('offd') : o.step < 0 ? t('waitPay') : t('st' + o.step);
 const contacts = () => [
   shop.phone && `<a href="tel:${esc(shop.phone.replace(/[^\d+]/g, ''))}">${esc(shop.phone)}</a>`,
@@ -619,10 +635,10 @@ const drawOrders = () => {
     ${o.off || o.step > 3 ? '' : trackHtml(o)}
     ${o.off || o.step > 3 ? '' : o.code ? `<h2>${t('code')}</h2><button class="code" data-code="${esc(o.code)}">${esc(o.code)}</button><small>${t('tapCopy')}</small>`
       : `<h2>${t('payHow')}</h2>${payHtml()}<div class="links">${contacts()}</div><p class="s" style="margin-top:8px">${t('codeLater')}</p>`}</article>`).join('');
-  if (view === 'profil' && me) flow();
+  if (view === 'profil' && me) flow('myOrders', orders);
 };
 // Chiziqni avvalgi holatdan yangisiga oqizib to'ldiradi
-const flow = () => requestAnimationFrame(() => requestAnimationFrame(() => $('myOrders').querySelectorAll('.r1').forEach(p => { const o = orders.find(x => x.n === +p.dataset.n); if (o) { p.style.strokeDashoffset = 3 - fill(o.step); o.shown = o.step; } })));
+const flow = (box, list) => requestAnimationFrame(() => requestAnimationFrame(() => $(box).querySelectorAll('.r1').forEach(p => { const o = list.find(x => x.n === +p.dataset.n); if (o) { p.style.strokeDashoffset = 3 - fill(o.step); o.shown = o.step; } })));
 $('myOrders').onclick = async e => {
   const c = e.target.dataset.code, n = e.target.dataset.copy; if (!c && !n) return;
   try { await navigator.clipboard.writeText(c || n); toast(c ? t('copied', c) : t('copiedN', n)); }
@@ -635,7 +651,7 @@ const drawUser = () => {
   $('uName').textContent = me ? me.name : t('guest');
   $('uId').textContent = me ? 'ID: ' + me.id : t('notIn');
   $('ava').innerHTML = me?.photo ? pic(me.photo, me.name) : AVA;
-  $('login').hidden = !!me; $('myOrders').hidden = !me; $('logout').hidden = !me; $('ownerBox').hidden = !admin;
+  $('login').hidden = !!me; $('myOrders').hidden = !me; $('logout').hidden = !me; $('mAdmin').hidden = !admin;
   if (me) $('tgBox').hidden = true;
   $('contacts').innerHTML = contacts();
 };
@@ -657,11 +673,11 @@ const askLogin = async () => {
   try {
     const { state } = await api('kirish/holat', { key: wait.key });
     if (state === 'old') { endLogin(); toast(t('loginOld')); }
-    if (state === 'ok') { const b = wait.back; endLogin(); await reload(); drawAll(); toast(t('welcome')); if (b && sel) go('buyurtma'); back = false; }
+    if (state === 'ok') { const b = wait.back; endLogin(); await reload(); drawAll(); refresh(); toast(t('welcome')); if (b && sel) go('buyurtma'); back = false; }
   } catch {} finally { asking = false; }
 };
 setInterval(askLogin, 2000);
-$('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; drawer(false); drawAll(); });
+$('logout').onclick = e => busy(e.currentTarget, async () => { await api('chiqish', {}); me = null; admin = false; orders = []; found = seen = null; drawer(false); drawAll(); });
 
 // ILOVANI O'RNATISH: do'kon egasi "yoq" desa, false o'rniga true yoziladi
 const ILOVA = false;
@@ -695,7 +711,30 @@ const num = x => /^\d+$/.test(x.trim()) ? +x : 0;
 const adm = (what, body) => api('admin/' + what, body);
 let aTags = new Set(), aId = 0, page = 'admin';
 const aIt = () => items.find(i => i.id === aId);
-const drawAOrders = () => { const n = aData.orders.filter(o => !o.off && o.step < 0).length; $('aNew').hidden = !n; $('aNew').textContent = n; $('aOrders').innerHTML = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
+// Kod bilan topilgan buyurtma: bosqichlar shu yerda birma-bir bosiladi
+let found = null;
+const setFound = o => { if (o) { o.shown = found?.n === o.n ? found.shown : o.step; } found = o; drawFound(); };
+const drawFound = () => {
+  const o = found; $('aFound').hidden = !o || page !== 'admin'; if (!o) return;
+  $('aFound').innerHTML = `<div class="item"><div class="img small">${pic(o.img, o.name[L])}</div><div>${orderInfo(o)}<p class="s">${esc(o.who)} · ${t('code')}: <b>${esc(o.code)}</b></p>${o.off || o.step > 3 ? `<p class="s wait">${stText(o)}</p>` : ''}</div></div>`
+    + (o.off || o.step > 3 ? '' : `${o.step < 3 ? `<p class="s" style="margin-top:10px">${t('tapStep')}</p>` : ''}${trackHtml(o, true)}${o.step === 3 ? `<button class="main" data-next="${o.n}" data-step="3">${t('do4')}</button>` : ''}<button class="wide" data-off="${o.n}">${t('cancel')}</button>`);
+  flow('aFound', [o]);
+};
+const findCode = () => busy($('aFind'), async () => {
+  try { setFound((await adm('kod', { code: $('aCode').value })).order); $('aCode').blur(); } catch (x) { setFound(null); throw x; }
+});
+$('aCodeForm').onsubmit = e => { e.preventDefault(); findCode(); };
+$('aCode').oninput = () => { if ($('aCode').value.replace(/[^a-z0-9]/gi, '').length === 6) findCode(); }; // qo'yilishi bilan o'zi topadi
+let seen = null; // yangi buyurtma kelsa, admin qaysi sahifada bo'lsa ham bilib turadi
+const takeAdmin = d => {
+  aData = d; const o = d.order || found && d.orders.find(x => x.n === found.n);
+  if (o && found?.n === o.n && (o.step !== found.step || o.off !== found.off)) setFound(o);
+  const fresh = d.orders.filter(x => !x.off && x.step < 0), top = Math.max(0, ...d.orders.map(x => x.n));
+  if (seen !== null && fresh.some(x => x.n > seen)) toast(t('newOrd'));
+  seen = Math.max(seen ?? 0, top);
+  for (const k of ['aNew', 'aNew2']) { $(k).hidden = !fresh.length; $(k).textContent = fresh.length; }
+};
+const drawAOrders = () => { $('aOrders').innerHTML = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
   <p class="s">${esc(o.who)}${o.uname ? ` · <a href="https://t.me/${esc(o.uname)}" target="_blank" rel="noopener">@${esc(o.uname)}</a>` : ''}${o.promo ? ' · ' + esc(o.promo) : ''}</p>
   <p class="s">${t('status')}: <b>${stText(o)}</b>${o.code ? ` · ${t('code')}: <b>${esc(o.code)}</b>` : ''}</p>
   ${o.off || o.step > 3 ? '' : `<div class="row two"><button class="main" data-next="${o.n}" data-step="${o.step}">${t('do' + (o.step + 1))}</button><button data-off="${o.n}">${t('cancel')}</button></div>`}</div>`).join('') || `<p class="s">${t('noOrders')}</p>`; };
@@ -716,17 +755,18 @@ const drawItem = () => {
   $('aPct').value = it?.off?.pct || ''; $('aTill').value = dayOf(it?.off?.to); $('aDel').hidden = !it;
 };
 const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${ml(v)} – ${som(p)}`).join('<br>')}</small><br><small>${live(i) ? `−${i.off.pct}%, ${until(i.off.to)}` : t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
-const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAPay(); drawItems(); drawItem(); };
+const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAPay(); drawItems(); drawItem(); drawFound(); };
 const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT' };
 const openAdmin = async () => {
   $('aNo').hidden = admin || !ready; $('aAll').hidden = !admin;
   $('aTitle').textContent = t(TITLES[page]);
+  $('aBack').hidden = page === 'admin';
   document.querySelectorAll('[data-p]').forEach(e => e.hidden = e.dataset.p !== page);
   if (!admin) return;
   drawAdmin();
-  try { aData = await api('admin'); drawAOrders(); drawPromos(); } catch (e) { fail(e); }
+  try { takeAdmin(await api('admin')); drawAOrders(); drawPromos(); } catch (e) { fail(e); }
 };
-$('aBack').onclick = () => go(page === 'admin' ? 'profil' : page === 'admin-atir' ? 'admin-atirlar' : 'admin');
+$('aBack').onclick = () => go(page === 'admin-atir' ? 'admin-atirlar' : 'admin');
 $('aNewItem').onclick = () => { aId = 0; go('admin-atir'); };
 $('aItems').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { aId = +b.dataset.id; go('admin-atir'); } };
 $('aPayMore').onclick = () => { if ($('aPays').children.length < 6) { $('aPays').insertAdjacentHTML('beforeend', payRow()); $('aPays').lastElementChild.querySelector('input').focus(); } };
@@ -740,9 +780,9 @@ $('aPayForm').onsubmit = e => {
 };
 // Muhim tugma: ikkinchi bosishda ishlaydi
 const twice = (b, f) => { if (b.dataset.sure) return busy(b, f); const x = b.textContent; b.dataset.sure = 1; b.textContent = t('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = x; } }, 3500); };
-$('aOrders').onclick = e => {
+$('aOrders').onclick = $('aFound').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  const run = f => async () => { try { aData = await f(); toast(t('saved')); } catch (x) { if (x.err === 'moved') aData = await api('admin'); throw x; } finally { drawAOrders(); } };
+  const run = f => async () => { try { takeAdmin(await f()); toast(t('saved')); } catch (x) { if (x.err === 'moved') takeAdmin(await api('admin')); throw x; } finally { drawAOrders(); } };
   if (b.dataset.next) busy(b, run(() => adm('keyingi', { n: +b.dataset.next, step: +b.dataset.step })));
   else twice(b, run(() => adm('bekor', { n: +b.dataset.off })));
 };
@@ -806,9 +846,9 @@ const show = () => {
   if (h !== was) { scrolls[was] = scrollY; drawer(false); }
   view = v; if (v === 'admin') page = h;
   for (const n of views) $('v-' + n).hidden = n !== v;
-  document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === (v === 'admin' ? 'profil' : v); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.menu button').forEach(b => { const on = b.dataset.go === v; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (v === 'buyurtma') drawOrder();
-  if (v === 'profil' && me) { flow(); refresh(); }
+  if (v === 'profil' && me) { flow('myOrders', orders); refresh(); }
   if (v === 'admin') openAdmin();
   scrollTo(0, h === 'admin-atir' ? 0 : scrolls[h] || 0);
 };
@@ -820,7 +860,7 @@ const refresh = async () => {
   if (document.hidden || !me) return;
   try {
     if (view === 'profil') { const d = (await api('buyurtmalar')).orders, key = x => JSON.stringify(x.map(o => [o.n, o.step, o.off])); if (key(d) !== key(orders)) { takeOrders(d); drawOrders(); } }
-    if (view === 'admin' && admin && !$('aOrders').querySelector('[data-sure],:disabled')) { const d = await api('admin'); if (JSON.stringify(d.orders) !== JSON.stringify(aData.orders)) { aData.orders = d.orders; drawAOrders(); } }
+    if (admin && !document.querySelector('#aOrders :disabled,#aFound :disabled,#aOrders [data-sure],#aFound [data-sure]')) { const d = await api('admin'), same = JSON.stringify(d.orders) === JSON.stringify(aData.orders); takeAdmin(d); if (!same) drawAOrders(); }
   } catch {}
 };
 setInterval(refresh, 15000);
@@ -863,7 +903,7 @@ setInterval(() => { const s = state(); if (s !== was) { was = s; drawCards(); if
 
 const boot = async () => {
   $('oops').hidden = true;
-  try { await reload(); drawAll(); show(); } catch { $('oops').hidden = false; $('none').hidden = true; }
+  try { await reload(); drawAll(); show(); refresh(); } catch { $('oops').hidden = false; $('none').hidden = true; }
 };
 $('again').onclick = boot;
 skin(document.documentElement.dataset.skin); drawAll(); show();

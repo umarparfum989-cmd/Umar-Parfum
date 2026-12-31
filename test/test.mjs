@@ -89,6 +89,9 @@ try {
   assert.equal((await u('admin/keyingi', { n: o.n, step: -1 })).s, 403); await tap(5, `o:${o.n}:-1`); assert.equal((await u('buyurtmalar')).orders.at(-1).step, -1);
   const two = await Promise.all([1, 2].map(() => a('admin/keyingi', { n: o.n, step: -1 }))); assert.deepEqual(two.map(x => x.s).sort(), [200, 409]);
   o = (await u('buyurtmalar')).orders.at(-1); assert.equal(o.step, 0); assert.match(o.code, /^(?=.*[A-Z])(?=.*\d)[A-HJ-NP-Z2-9]{6}$/);
+  // admin mijoz kodini yozib topadi
+  assert.equal((await u('admin/kod', { code: o.code })).s, 403); assert.equal((await a('admin/kod', { code: 'YOQYOQ' })).err, 'codeBad'); assert.equal((await a('admin/kod', { code: '' })).err, 'codeBad');
+  const f = (await a('admin/kod', { code: ` ${o.code.toLowerCase().slice(0, 3)} ${o.code.slice(3)}\n` })).order; assert.deepEqual([f.n, f.was, f.sum, f.step], [o.n, 1600, 1152, 0]);
   await tap(777, `o:${o.n}:0`); for (const step of [1, 2, 3]) assert.equal((await a('admin/keyingi', { n: o.n, step })).s, 200);
   assert.equal((await a('admin/keyingi', { n: o.n, step: 4 })).err, 'moved'); assert.equal((await a('admin/bekor', { n: o.n })).err, 'moved');
   assert.equal((await u('buyurtmalar')).orders.at(-1).code, o.code);

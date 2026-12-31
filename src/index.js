@@ -168,7 +168,7 @@ export class Dokon extends DurableObject {
     this.tellAdmins(o, me);
     return { orders: this.orders(me.id) };
   }
-  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, ml: o.ml, qty: o.qty, sum: o.sum, step: o.step, off: !!o.off, code: o.code, t: o.t }; }
+  view(o) { return { n: o.id, name: JSON.parse(o.name), img: o.img, ml: o.ml, qty: o.qty, was: o.base * o.qty, sum: o.sum, step: o.step, off: !!o.off, code: o.code, t: o.t }; }
   orders(uid) { return this.all('SELECT * FROM orders WHERE uid=? ORDER BY id DESC LIMIT 30', uid).map(o => this.view(o)); }
   newCode() {
     for (;;) {
@@ -186,9 +186,10 @@ export class Dokon extends DurableObject {
   }
 
   // ---- ADMIN ----
+  adminOrders(tail, ...a) { return this.all('SELECT o.*, u.name who, u.uname FROM orders o JOIN users u ON u.id=o.uid ' + tail, ...a).map(o => ({ ...this.view(o), who: o.who, uname: o.uname, promo: o.promo })); }
   adminData() {
     return {
-      orders: this.all('SELECT o.*, u.name who, u.uname FROM orders o JOIN users u ON u.id=o.uid ORDER BY (o.off=1 OR o.step=4), o.id DESC LIMIT 100').map(o => ({ ...this.view(o), who: o.who, uname: o.uname, promo: o.promo })),
+      orders: this.adminOrders('ORDER BY (o.off=1 OR o.step=4), o.id DESC LIMIT 100'),
       promos: this.all('SELECT * FROM promos ORDER BY till DESC'),
     };
   }
@@ -202,10 +203,11 @@ export class Dokon extends DurableObject {
   }
   admin(what, b) {
     switch (what) {
-      case 'keyingi': this.next(b.n, b.step); break;
+      case 'kod': return { order: this.adminOrders('WHERE o.code=?', str(b.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, ''))[0] || bad('codeBad') };
+      case 'keyingi': { const { id } = this.next(b.n, b.step); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', id)[0] }; }
       case 'bekor': {
         const o = this.one('UPDATE orders SET off=1 WHERE id=? AND off=0 AND step<4 RETURNING *', int(b.n, 1, 1e12)) || bad('moved', 409);
-        this.tellUser(o, M.off); break;
+        this.tellUser(o, M.off); return { ...this.adminData(), order: this.adminOrders('WHERE o.id=?', o.id)[0] };
       }
       case 'atir': {
         const lat = str(b.name?.[0], 60) || bad('aName'), name = JSON.stringify([lat, str(b.name[1], 60) || lat, str(b.name[2], 60) || lat]);
