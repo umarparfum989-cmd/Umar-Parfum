@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application android:label="Umar-Parfum" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:allowBackup="false">
+  <application android:label="Umar-Parfum" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:allowBackup="false" android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
     <meta-data android:name="asset_statements" android:resource="@string/sayt" />
     <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
       <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://umar-parfum.umar-parfum989.workers.dev/" />
@@ -15,6 +15,10 @@
       <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="umar-parfum.umar-parfum989.workers.dev" /></intent-filter>
     </activity>
     <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+    <!-- Shu qism bo'lmasa, ilova ochilishi bilan yopilib qoladi: kutubxona uni har safar yoqib qo'yadi -->
+    <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+      <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://umar-parfum.umar-parfum989.workers.dev/" />
+    </activity>
     <provider android:name="androidx.core.content.FileProvider" android:authorities="kg.umarparfum.app.fayl" android:grantUriPermissions="true" android:exported="false">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fayl" />
     </provider>
