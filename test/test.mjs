@@ -7,13 +7,14 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const PORT = +process.env.PORT || 8799, TG = PORT + 1, O = `http://localhost:${PORT}`;
-export const sent = []; let hook;
+export const sent = []; let hook, fault;
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const mock = http.createServer((q, r) => {
   let b = ''; q.on('data', d => b += d).on('end', () => {
     if (q.url.startsWith('/file/')) return r.end(png);
     const m = q.url.split('/').pop(), d = b ? JSON.parse(b) : {};
     sent.push({ m, ...d }); if (m === 'setWebhook') hook = d;
+    if (fault) return r.end(JSON.stringify({ ok: false, description: fault }));
     const result = { getMe: { username: 'test_bot' }, getUserProfilePhotos: { photos: [[{ file_id: 'f' }]] }, getFile: { file_path: 'a.png' } }[m] ?? true;
     r.end(JSON.stringify({ ok: true, result }));
   });
@@ -52,6 +53,7 @@ try {
   assert.equal((await g('admin')).s, 403); assert.equal((await g('admin/dokon', {})).s, 403); assert.equal((await g('admin/rasm', png)).s, 403);
   assert.equal((await g('buyurtma', {})).err, 'login');
   assert.equal((await g('kirish', { lang: 0 }, { origin: 'https://yomon.example' })).s, 403);
+  for (const [d, e] of [['Unauthorized', 'botKey'], ['Bad Gateway', 'botNet']]) { fault = d; assert.equal((await g('kirish', { lang: 0 })).err, e); } fault = '';
   // kirish
   await enter(a, 777); await enter(u, 5);
   assert.match(u.raw, /HttpOnly; Secure; SameSite=Lax/);

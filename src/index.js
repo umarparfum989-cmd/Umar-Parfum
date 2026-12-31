@@ -258,7 +258,7 @@ export class Dokon extends DurableObject {
       await this.tg('setWebhook', { url: origin + '/api/telegram', secret_token: secret, allowed_updates: ['message', 'callback_query'] });
       this.set('bot', { key, name: username, origin });
       return username;
-    } catch (e) { console.error(e?.message); bad('bot', 503); }
+    } catch (e) { console.error(e?.message); bad(/Unauthorized|Not Found/.test(e?.message) ? 'botKey' : 'botNet', 503); } // Telegram kalitni tanimadi yoki javob bermadi
   }
   async login(b, url) {
     const name = await this.bot(url.origin), st = rand(16), poll = rand(32), num = 10 + pick(90), t = Date.now();
