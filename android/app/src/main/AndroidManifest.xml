@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="Umar-Parfum" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:allowBackup="false">
+    <meta-data android:name="asset_statements" android:resource="@string/sayt" />
+    <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://umar-parfum.umar-parfum989.workers.dev/" />
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/fon" />
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/fon" />
+      <meta-data android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE" android:resource="@drawable/ochilish" />
+      <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/fon" />
+      <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION" android:value="300" />
+      <meta-data android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY" android:value="kg.umarparfum.app.fayl" />
+      <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="portrait" />
+      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+      <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="umar-parfum.umar-parfum989.workers.dev" /></intent-filter>
+    </activity>
+    <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="kg.umarparfum.app.fayl" android:grantUriPermissions="true" android:exported="false">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fayl" />
+    </provider>
+  </application>
+</manifest>

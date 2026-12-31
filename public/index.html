@@ -134,7 +134,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:url(#gold);stroke-width:1.8;strok
 .pre{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
 .links a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
 a{color:inherit}
-a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoration:none;border:1.8px solid transparent;border-radius:11px;background:var(--btn) padding-box,var(--gold) border-box}
+#apkHelp{display:block;margin-top:8px}a.main{min-height:50px;display:grid;place-items:center;color:#fff;font-weight:700;text-decoration:none;border:1.8px solid transparent;border-radius:11px;background:var(--btn) padding-box,var(--gold) border-box}
 #v-profil>.box:first-child{z-index:4}
 #shade{position:fixed;inset:0;z-index:3}
 #drawer{position:absolute;top:calc(100% + 8px);right:0;width:min(268px,100%);margin:0;padding:12px;border:1.2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box;box-shadow:0 12px 34px rgba(0,0,0,.45);max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);overflow-y:auto;transform-origin:100% 0;animation:pop .16s ease-out}
@@ -310,7 +310,7 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <button class="main" id="login" style="margin-top:12px" data-t="login"></button>
     <div class="box empty" id="tgBox" hidden><p data-t="tapNum"></p><b id="tgNum"></b><a class="main" id="tgOpen" target="_blank" rel="noopener" data-t="openTg"></a><small data-t="waiting" role="status"></small></div>
     <div id="myOrders" hidden></div>
-    <div class="box" id="getApp" hidden><h2 data-t="getT"></h2><p class="s" data-t="getP"></p><button class="main" id="getBtn" style="margin-top:10px" data-t="getB"></button><p id="getHelp" hidden></p></div>
+    <div class="box" id="getApp" hidden><h2 data-t="getT"></h2><p class="s" data-t="getP"></p><button class="main" id="getBtn" style="margin-top:10px" data-t="getB"></button><p id="getHelp" hidden></p><a class="main" id="getApk" style="margin-top:10px" href="/umar-parfum.apk" download="Umar-Parfum.apk" data-t="getApk"></a><small id="apkHelp" data-t="apkHelp"></small></div>
   </section>
 
   <section id="v-admin" hidden>
@@ -443,6 +443,7 @@ const T = {
   aNum2: ['Hajm va narxni raqam bilan yozing', 'Ҳажм ва нархни рақам билан ёзинг', 'Введите объём и цену цифрами'],
   aLast: ['Kamida bitta hajm qolishi kerak', 'Камида битта ҳажм қолиши керак', 'Должен остаться хотя бы один объём'],
   aHas: ['Bu hajm bor. Narxini yuqorida o‘zgartiring', 'Бу ҳажм бор. Нархини юқорида ўзгартиринг', 'Такой объём есть. Измените цену выше'],
+  getApk: ['APK faylni yuklab olish', 'APK файлни юклаб олиш', 'Скачать APK'], apkHelp: ['Faqat Android uchun. Yuklangan faylni oching, telefon so‘rasa, o‘rnatishga ruxsat bering.', 'Фақат Android учун. Юкланган файлни очинг, телефон сўраса, ўрнатишга рухсат беринг.', 'Только для Android. Откройте скачанный файл и, если телефон спросит, разрешите установку.'],
   getT: ['Umar-Parfum ilovasi', 'Umar-Parfum иловаси', 'Приложение Umar-Parfum'],
   getP: ['Do‘konimiz telefoningiz ekranida tursin', 'Дўконимиз телефонингиз экранида турсин', 'Наш магазин на экране вашего телефона'],
   getB: ['Telefonga o‘rnatish', 'Телефонга ўрнатиш', 'Установить на телефон'],
@@ -806,7 +807,7 @@ const ILOVA = false;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const isApp = matchMedia('(display-mode: standalone)');
 let offer = null;
-const drawGet = () => { $('getApp').hidden = !ILOVA || isApp.matches || navigator.standalone === true; $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
+const drawGet = () => { $('getApp').hidden = !ILOVA || isApp.matches || navigator.standalone === true; $('getApk').hidden = $('apkHelp').hidden = !/Android/.test(navigator.userAgent); $('getHelp').textContent = t(ios ? 'getIos' : 'getAnd'); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
 addEventListener('appinstalled', () => { $('getApp').hidden = true; });
 $('getBtn').onclick = async () => {
