@@ -70,6 +70,7 @@ export class Dokon extends DurableObject {
     // Ishlab turgan bazaga keyin qo'shilgan ustun
     const cols = this.all('PRAGMA table_info(items)').map(c => c.name);
     for (const [c, d] of [['tags', '[]'], ['imgs', '[]'], ['about', '["","",""]']]) if (!cols.includes(c)) this.all(`ALTER TABLE items ADD COLUMN ${c} TEXT NOT NULL DEFAULT '${d}'`);
+    if (!cols.includes('offs')) this.all('ALTER TABLE items ADD COLUMN offs TEXT'); // har turning chegirmasi; NULL bo'lsa, avvalgi umumiy chegirma ikkalasiga tegishli
     if (!this.all('PRAGMA table_info(orders)').some(c => c.name === 'kind')) { this.all("ALTER TABLE orders ADD COLUMN kind TEXT NOT NULL DEFAULT ''"); this.all('ALTER TABLE orders ADD COLUMN held INTEGER NOT NULL DEFAULT 0'); }
     // Turi + hajmi: narxi va qoldig'i (NULL = hisob yuritilmaydi). Avvalgi hajmlar "sepiladigan" bo'lib ko'chadi, vols jadvali zaxira bo'lib qoladi
     if (!this.one("SELECT 1 FROM sqlite_master WHERE name='vars'")) ctx.storage.transactionSync(() => {
@@ -145,8 +146,9 @@ export class Dokon extends DurableObject {
   items() {
     const vols = {}, left = {};
     for (const v of this.all('SELECT * FROM vars ORDER BY kind, ml')) { const k = v.kind + '-' + v.ml; (vols[v.item] ||= {})[k] = v.price; (left[v.item] ||= {})[k] = v.stock; }
-    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), about: JSON.parse(i.about), ratio: i.ratio, img: i.img, imgs: this.pics(i), vol: vols[i.id] || {}, left: left[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
+    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), about: JSON.parse(i.about), ratio: i.ratio, img: i.img, imgs: this.pics(i), vol: vols[i.id] || {}, left: left[i.id] || {}, tags: JSON.parse(i.tags), off: this.offs(i) }));
   }
+  offs(i) { const o = i.pct ? { pct: i.pct, to: i.till } : null; return i.offs ? JSON.parse(i.offs) : { sep: o, sur: o }; }
   pics(i) { const a = JSON.parse(i.imgs); return a.length ? a : i.img ? [i.img] : []; } // img: asosiy (birinchi) rasm
   start(me) {
     return {
@@ -170,7 +172,8 @@ export class Dokon extends DurableObject {
     const it = this.one('SELECT i.*, v.price, v.stock FROM items i JOIN vars v ON v.item=i.id WHERE i.id=? AND v.kind=? AND v.ml=? AND i.gone=0', int(b.item, 1, 1e9), kind, ml) || bad('gone', 409);
     if (it.stock !== null && it.stock < qty) bad('noStock', 409);
     const promo = b.promo ? this.promo(b.promo) : null;
-    let one = it.pct && Date.now() <= it.till ? cut(it.price, it.pct) : it.price;
+    const off = this.offs(it)[kind];
+    let one = off && Date.now() <= off.to ? cut(it.price, off.pct) : it.price;
     if (promo) one = cut(one, promo.pct);
     if (b.sum !== one * qty) bad('price', 409); // mijoz ko'rgan narx eskirgan
     if (this.one('SELECT COUNT(*) n FROM orders WHERE uid=? AND step=-1 AND off=0', me.id).n >= 5) bad('limit', 429);
@@ -231,13 +234,13 @@ export class Dokon extends DurableObject {
         if (!vol.length || vol.length > 24) bad('aLast');
         for (const v of vol) { if (!Array.isArray(v)) bad('bad'); if (!Object.hasOwn(KINDS, v[0])) bad('bad'); int(v[1], 1, 999, 'aNum2'); int(v[2], 1, 999999, 'aNum2'); for (const n of [v[3], v[4]]) if (n != null) int(n, 0, 99999, 'aNum2'); }
         if (new Set(vol.map(v => v[0] + v[1])).size !== vol.length) bad('aHas');
-        const pct = b.pct ? int(b.pct, 1, 99, 'aPct') : null, till = pct ? int(b.till, 1, 1e14, 'aPct') : null;
+        const offs = JSON.stringify(Object.fromEntries(Object.keys(KINDS).map(k => { const o = b.offs ? b.offs[k] : b; return [k, o?.pct ? { pct: int(o.pct, 1, 99, 'aPct'), to: int(o.till, 1, 1e14, 'aPct') } : null]; })));
         const tags = JSON.stringify(TAGS.filter(x => Array.isArray(b.tags) && b.tags.includes(x)));
         const id = this.ctx.storage.transactionSync(() => {
           let id = b.id;
           const was = id ? this.one('SELECT img,imgs FROM items WHERE id=?', int(id, 1, 1e9)) : null;
-          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=?,imgs=?,about=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, about, int(id, 1, 1e9))) bad('gone', 409); }
-          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags,imgs,about) VALUES(?,?,?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags, imgs, about).id;
+          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=NULL,till=NULL,offs=?,tags=?,imgs=?,about=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, offs, tags, imgs, about, int(id, 1, 1e9))) bad('gone', 409); }
+          else id = this.one('INSERT INTO items(name,ratio,img,offs,tags,imgs,about) VALUES(?,?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, offs, tags, imgs, about).id;
           // Admin yozayotganda sotuv bo'lgan bo'lsa ham qoldiq buzilmaydi: faqat admin o'zgartirgan farq qo'shiladi
           const cur = new Map(this.all('SELECT * FROM vars WHERE item=?', id).map(v => [v.kind + v.ml, v.stock]));
           this.all('DELETE FROM vars WHERE item=?', id);

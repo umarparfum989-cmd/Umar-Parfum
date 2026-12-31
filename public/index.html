@@ -329,12 +329,11 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <h2 class="gap" data-t="volPrices"></h2>
         <small data-t="volHint"></small>
         <div id="aRows">
-          <div class="kbox"><h2 class="kind"><i data-k="sep"></i><span data-t="sep"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sep"></div><button type="button" class="wide" data-more="sep" data-t="newVol"></button></div>
-          <div class="kbox"><h2 class="kind"><i data-k="sur"></i><span data-t="sur"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sur"></div><button type="button" class="wide" data-more="sur" data-t="newVol"></button></div>
+          <div class="kbox"><h2 class="kind"><i data-k="sep"></i><span data-t="sep"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sep"></div><button type="button" class="wide" data-more="sep" data-t="newVol"></button>
+            <div class="row two"><div><label for="aPct_sep" data-t="offPc"></label><input id="aPct_sep" inputmode="numeric" data-ph="noOff"></div><div><label for="aTill_sep" data-t="tillL"></label><input id="aTill_sep" type="date"></div></div></div>
+          <div class="kbox"><h2 class="kind"><i data-k="sur"></i><span data-t="sur"></span></h2><div class="row vhead"><span data-t="volMl"></span><span data-t="priceSom"></span><span data-t="leftL"></span><i></i></div><div data-rows="sur"></div><button type="button" class="wide" data-more="sur" data-t="newVol"></button>
+            <div class="row two"><div><label for="aPct_sur" data-t="offPc"></label><input id="aPct_sur" inputmode="numeric" data-ph="noOff"></div><div><label for="aTill_sur" data-t="tillL"></label><input id="aTill_sur" type="date"></div></div></div>
         </div>
-        <h2 class="gap" data-t="offT"></h2>
-        <small data-t="offHint"></small>
-        <div class="row two"><div><label for="aPct" data-t="pct"></label><input id="aPct" inputmode="numeric"></div><div><label for="aTill" data-t="tillL"></label><input id="aTill" type="date"></div></div>
         <button class="main gap" id="aSave" data-t="save"></button>
         <button type="button" id="aDel" class="wide" data-t="del"></button>
       </form>
@@ -460,13 +459,14 @@ const T = {
   sep: ['Sepiladigan', 'Сепиладиган', 'Спрей'], sur: ['Surkaladigan', 'Суркаладиган', 'Масляный'],
   about: ['Atir haqida ma’lumot', 'Атир ҳақида маълумот', 'Описание аромата'], aboutK: ['Ma’lumot (kirill)', 'Маълумот (кирилл)', 'Описание (кириллица)'], aboutR: ['Ma’lumot (ruscha)', 'Маълумот (русча)', 'Описание (на русском)'],
   aboutPh: ['Masalan: hidi qanday, qancha vaqt turadi, kimga mos', 'Масалан: ҳиди қандай, қанча вақт туради, кимга мос', 'Например: какой аромат, стойкость, кому подходит'],
+  offPc: ['Chegirma, %', 'Чегирма, %', 'Скидка, %'],
   otherL: ['Kirill va ruscha matni, ixtiyoriy', 'Кирилл ва русча матни, ихтиёрий', 'Тексты на других языках, не обязательно'],
   volHint: ['Narxi yozilmagan qator saqlanmaydi. Ombor bo‘sh qolsa, cheklov bo‘lmaydi. 0 yozilsa, “Tugagan” deb chiqadi.', 'Нархи ёзилмаган қатор сақланмайди. Омбор бўш қолса, чеклов бўлмайди. 0 ёзилса, “Тугаган” деб чиқади.', 'Строка без цены не сохранится. Пустой склад – без ограничений. 0 – «Нет в наличии».'],
   left: ['Omborda: {0} dona', 'Омборда: {0} дона', 'В наличии: {0} шт.'], sold: ['Tugagan', 'Тугаган', 'Нет в наличии'], noStock: ['Omborda buncha qolmagan', 'Омборда бунча қолмаган', 'Столько нет в наличии'],
   photos: ['Rasmlar, 6 tagacha. Birinchisi asosiy bo‘ladi', 'Расмлар, 6 тагача. Биринчиси асосий бўлади', 'Фото, до 6. Первое будет главным'], first: ['Asosiy', 'Асосий', 'Главное'], toFirst: ['Asosiy qilish', 'Асосий қилиш', 'Сделать главным'],
   cropT: ['Rasmni kesish', 'Расмни кесиш', 'Обрезка фото'], cropHint: ['Barmoq bilan suring, ikki barmoq bilan kattalashtiring', 'Бармоқ билан суринг, икки бармоқ билан катталаштиринг', 'Двигайте пальцем, увеличивайте двумя'], zoom: ['Kattalashtirish', 'Катталаштириш', 'Масштаб'], done: ['Tayyor', 'Тайёр', 'Готово'], aPics: ['Ko‘pi bilan 6 ta rasm qo‘ysa bo‘ladi', 'Кўпи билан 6 та расм қўйса бўлади', 'Можно не больше 6 фото'],
   photo: ['Rasm', 'Расм', 'Фото'], ratio: ['Rasm shakli', 'Расм шакли', 'Формат фото'],
-  offT: ['Chegirma (hamma hajmga)', 'Чегирма (ҳамма ҳажмга)', 'Скидка (на все объёмы)'], pct: ['Foiz, %', 'Фоиз, %', 'Процент, %'], tillL: ['Oxirgi kuni', 'Охирги куни', 'Последний день'], offHint: ['Chegirma yo‘q bo‘lsa, bo‘sh qoldiring', 'Чегирма йўқ бўлса, бўш қолдиринг', 'Нет скидки – оставьте пустым'],
+  pct: ['Foiz, %', 'Фоиз, %', 'Процент, %'], tillL: ['Oxirgi kuni', 'Охирги куни', 'Последний день'], 
   promos: ['Promokodlar', 'Промокодлар', 'Промокоды'], pCode: ['Kod, masalan BAHOR10', 'Код, масалан BAHOR10', 'Код, например BAHOR10'],
   adsT: ['Reklama rasmlari (16:9)', 'Реклама расмлари (16:9)', 'Рекламные картинки (16:9)'], adAdd: ['Rasm qo‘shish', 'Расм қўшиш', 'Добавить картинку'],
   shopT: ['Do‘kon ma’lumotlari', 'Дўкон маълумотлари', 'Данные магазина'], phone: ['Telefon raqami', 'Телефон рақами', 'Номер телефона'], tgL: ['Telegram nomi, masalan umar_parfum', 'Telegram номи, масалан umar_parfum', 'Имя в Telegram, например umar_parfum'], payL: ['Qo‘shimcha izoh, masalan: chekni Telegramga yuboring', 'Қўшимча изоҳ, масалан: чекни Telegram’га юборинг', 'Примечание, например: отправьте чек в Telegram'],
@@ -510,7 +510,7 @@ let raw = '';
 const setItems = list => {
   raw = JSON.stringify(list);
   // Sayt yangilanayotganda server bir necha daqiqa eski ko'rinishda javob berishi mumkin
-  for (const i of list) { i.about ||= ['', '', '']; i.left ||= {}; i.imgs ||= i.img ? [i.img] : []; i.vol = Object.fromEntries(Object.entries(i.vol).map(([k, p]) => [k.includes('-') ? k : 'sep-' + k, p])); }
+  for (const i of list) { if (!i.off || 'pct' in i.off) i.off = { sep: i.off, sur: i.off }; i.about ||= ['', '', '']; i.left ||= {}; i.imgs ||= i.img ? [i.img] : []; i.vol = Object.fromEntries(Object.entries(i.vol).map(([k, p]) => [k.includes('-') ? k : 'sep-' + k, p])); }
   const picks = Object.fromEntries(items.map(i => [i.id, i.pick])); items = list;
   items.forEach(i => { const p = picks[i.id]; i.pick = p in i.vol && i.left[p] !== 0 ? p : firstV(i); });
   if (sel) { sel.it = items.find(i => i.id === sel.it.id); if (!sel.it) sel = null; }
@@ -536,9 +536,9 @@ const gal = it => it.imgs.length < 2 ? pic(it.img, it.name[L]) : `<div class="ga
 const galAt = g => Math.round(g.scrollLeft / g.clientWidth);
 document.addEventListener('scroll', e => { const g = e.target; if (g.className === 'gal') [...g.nextElementSibling.children].forEach((d, i) => d.classList.toggle('cur', i === galAt(g))); }, true);
 document.addEventListener('click', e => { const g = e.target.closest?.('.gal'); if (g) g.scrollTo({ left: (galAt(g) + 1) % g.children.length * g.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' }); });
-const live = it => it.off && clock() <= it.off.to;
+const live = (it, v) => { const o = it.off[kindOf(v)]; return o && clock() <= o.to ? o : null; }; // v: "sep-5" yoki "sep"
 const cut = (p, pct) => Math.round(p * (100 - pct) / 100);
-const now = (it, v) => live(it) ? cut(it.vol[v], it.off.pct) : it.vol[v];
+const now = (it, v) => live(it, v) ? cut(it.vol[v], live(it, v).pct) : it.vol[v];
 const norm = s => s.toLowerCase().replace(/['‘’ʻʼ`]/g, '');
 
 let sel = null, qty = 1, promo = null, promoSay = null, back = false, view = 'katalog';
@@ -564,9 +564,9 @@ $('fSeas').onclick = $('fWho').onclick = $('fKind').onclick = $('fScent').onclic
 $('fClear').onclick = () => { want.clear(); drawFilter(); drawCards(); };
 $('fBtn').onclick = () => { const o = $('fBox').hidden; $('fBox').hidden = !o; $('fBtn').setAttribute('aria-expanded', o); };
 const priceHtml = it => {
-  const p = it.vol[it.pick];
-  return (live(it)
-    ? `<s>${som(p)}</s><span class="pct">−${it.off.pct}%</span><b>${som(now(it, it.pick))}</b><span>${until(it.off.to)}</span>`
+  const p = it.vol[it.pick], o = live(it, it.pick);
+  return (o
+    ? `<s>${som(p)}</s><span class="pct">−${o.pct}%</span><b>${som(now(it, it.pick))}</b><span>${until(o.to)}</span>`
     : `<b>${som(p)}</b>`) + leftHtml(it.left[it.pick]);
 };
 const leftHtml = n => n == null ? '' : n ? `<span class="left">${t('left', n)}</span>` : `<span class="left out">${t('sold')}</span>`;
@@ -584,7 +584,7 @@ const drawCards = () => {
     if (!fits(it) || !it.name.some(n => norm(n).includes(q))) return;
     const c = h[1] < h[0] ? 1 : 0, [w, x] = it.ratio.split('/');
     html[c] += cardHtml(it);
-    h[c] += x / w * 150 + (live(it) ? 255 : 208) + (firstV(it, 'sep') && firstV(it, 'sur') ? 115 : 34) + (it.about[L] ? 52 : 0) + (it.left[it.pick] == null ? 0 : 22) + Math.ceil(it.tags.length / 3) * 20; // taxminiy balandlik: qisqa ustunga qo'yiladi
+    h[c] += x / w * 150 + (live(it, it.pick) ? 255 : 208) + (firstV(it, 'sep') && firstV(it, 'sur') ? 115 : 34) + (it.about[L] ? 52 : 0) + (it.left[it.pick] == null ? 0 : 22) + Math.ceil(it.tags.length / 3) * 20; // taxminiy balandlik: qisqa ustunga qo'yiladi
   });
   $('cols').innerHTML = html.map(x => `<div>${x}</div>`).join('');
   $('none').hidden = !!html[0];
@@ -640,7 +640,7 @@ const drawOrder = () => {
   $('oVol').innerHTML = volHtml(it, v);
   $('oQty').textContent = qty; $('minus').disabled = qty < 2;
   $('calc').innerHTML = line(t('base', t(kindOf(v)) + ', ' + ml(mlOf(v))), som(base))
-    + line(t('disc'), live(it) ? less(it.off.pct) + som(now(it, v)) : t('noDisc'))
+    + line(t('disc'), live(it, v) ? less(live(it, v).pct) + som(now(it, v)) : t('noDisc'))
     + line(t('after'), promo ? less(promo.pct) + som(price1()) : t('noPromo'))
     + line(t('total', qty), less(offPct(base, price1())) + som(price1() * qty));
 };
@@ -824,9 +824,9 @@ const drawItem = () => {
   aTags = new Set(it?.tags); chips('aWho', WHO, aTags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
   $('aRatio').value = it?.ratio || '1/1'; aPics = (it?.imgs || []).map(id => ({ id })); $('aFile').value = ''; drawAPics();
   for (const k of KIND) rowsOf(k).innerHTML = it ? Object.keys(it.vol).filter(v => kindOf(v) === k).map(v => rowHtml(mlOf(v), it.vol[v], it.left[v])).join('') : { sep: [5, 10, 15], sur: [3, 6, 12] }[k].map(v => rowHtml(v)).join('');
-  $('aPct').value = it?.off?.pct || ''; $('aTill').value = dayOf(it?.off?.to); $('aDel').hidden = !it;
+  for (const k of KIND) { const o = it && firstV(it, k) ? it.off[k] : null; $('aPct_' + k).value = o?.pct || ''; $('aTill_' + k).value = dayOf(o?.to); } $('aDel').hidden = !it;
 };
-const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${t(kindOf(v))}, ${ml(mlOf(v))} – ${som(p)}${i.left[v] == null ? '' : ` · <b>${i.left[v] ? t('left', i.left[v]) : t('sold')}</b>`}`).join('<br>')}</small><br><small>${live(i) ? `−${i.off.pct}%, ${until(i.off.to)}` : t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
+const drawItems = () => $('aItems').innerHTML = items.map(i => `<button class="box" data-id="${i.id}"><span class="img">${pic(i.img, '')}</span><span><b>${esc(i.name[L])}</b><br><small>${Object.entries(i.vol).map(([v, p]) => `${t(kindOf(v))}, ${ml(mlOf(v))} – ${som(p)}${i.left[v] == null ? '' : ` · <b>${i.left[v] ? t('left', i.left[v]) : t('sold')}</b>`}`).join('<br>')}</small><br><small>${KIND.filter(k => live(i, k) && firstV(i, k)).map(k => `${t(k)}: −${i.off[k].pct}%, ${until(i.off[k].to)}`).join('<br>') || t('noOff')}</small></span></button>`).join('') || `<p class="box s">${t('soon')}</p>`;
 const drawAdmin = () => { drawAOrders(); drawPromos(); drawAAds(); drawAShop(); drawAPay(); drawItems(); drawItem(); drawFound(); };
 const TITLES = { admin: 'admin', 'admin-buyurtmalar': 'orders', 'admin-atirlar': 'perfumes', 'admin-atir': 'perfume', 'admin-tolov': 'payT', 'admin-reklama': 'ad', 'admin-promo': 'promos', 'admin-dokon': 'shopT' };
 const openAdmin = async () => {
@@ -923,10 +923,9 @@ $('aForm').onsubmit = e => {
   busy($('aSave'), async () => {
     const vol = KIND.flatMap(k => [...rowsOf(k).children].map(r => { const f = r.querySelectorAll('input'); return [k, ...[...f].map(i => i.value.trim()), f[2].dataset.was]; }))
       .filter(([, , p, n]) => p || n).map(([k, v, p, n, was]) => { if (n && !/^\d+$/.test(n)) throw { err: 'aNum2' }; return [k, num(v), num(p), n ? +n : null, was ? +was : null]; });
-    const pct = $('aPct').value.trim();
-    if (pct && !num(pct)) throw { err: 'aPct' };
+    const offs = Object.fromEntries(KIND.map(k => { const p = $('aPct_' + k).value.trim(); if (p && !num(p)) throw { err: 'aPct' }; return [k, { pct: num(p), till: dayEnd($('aTill_' + k).value) }]; }));
     for (const p of aPics) p.id ||= await send(p.blob);
-    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), about: [0, 1, 2].map(i => $('aD' + i).value), ratio: $('aRatio').value, imgs: aPics.map(p => p.id), tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
+    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), about: [0, 1, 2].map(i => $('aD' + i).value), ratio: $('aRatio').value, imgs: aPics.map(p => p.id), tags: [...aTags], vol, offs });
     changed(d); go('admin-atirlar'); toast(t('saved'));
   });
 };
@@ -984,7 +983,7 @@ setInterval(refresh, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { askLogin(); refresh(); } });
 
 // Chegirma muddati tugasa, narx o'zi asliga qaytadi
-const state = () => items.map(i => !!live(i)).join();
+const state = () => items.map(i => KIND.map(k => !!live(i, k))).join();
 let was = state();
 setInterval(() => { const s = state(); if (s !== was) { was = s; drawCards(); if (view === 'buyurtma') drawOrder(); } }, 1000);
 

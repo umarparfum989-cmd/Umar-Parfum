@@ -118,6 +118,12 @@ try {
   const got = await Promise.all([1, 2].map(() => a('buyurtma', b2))); assert.deepEqual(got.map(x => x.err).sort(), ['noStock', undefined]); assert.equal((await st1())['sur-12'], 1);
   await put(10, 3); assert.equal((await st1())['sur-12'], 8); const n2 = (await a('buyurtmalar')).orders[0]; assert.equal(n2.kind, 'sur');
   const c2 = await Promise.all([1, 2].map(() => a('admin/bekor', { n: n2.n }))); assert.deepEqual(c2.map(x => x.s).sort(), [200, 409]); assert.equal((await st1())['sur-12'], 10);
+  // har turning chegirmasi alohida
+  const two2 = (sep, sur) => a('admin/atir', { ...base, id, vol: [['sep', 12, 800], ['sur', 12, 500]], offs: { sep: sep && { pct: sep, till }, sur: sur && { pct: sur, till } } }), try1 = async (kind, sum) => (await a('buyurtma', { ...b2, kind, qty: 1, sum })).err;
+  assert.deepEqual((await two2(10, 0)).items.find(i => i.id === id).off, { sep: { pct: 10, to: till }, sur: null });
+  assert.equal(await try1('sep', 800), 'price'); assert.equal(await try1('sep', 720), undefined); assert.equal(await try1('sur', 450), 'price'); assert.equal(await try1('sur', 500), undefined);
+  await two2(0, 30); assert.equal(await try1('sep', 720), 'price'); assert.equal(await try1('sur', 350), undefined); assert.equal((await two2(100, 0)).err, 'aPct');
+  for (const x of (await a('buyurtmalar')).orders) if (!x.off) await a('admin/bekor', { n: x.n });
   await a('admin/atir', { ...base, id }); await wait(200); assert.ok(sent.some(x => /surkaladigan, 12 ml × 2[^]*Omborda qoldi: 1 dona/.test(x.text)));
   const old = client(); await enter(old, 6); await old('chiqish', {}); assert.equal((await old('boshlash')).me, null);
   let many; for (let i = 0; i < 16; i++) many = await g('promo', { code: 'YOQ' }); assert.equal(many.err, 'many');
