@@ -152,6 +152,14 @@ a.main{display:grid;place-items:center;color:#fff;font-weight:700;text-decoratio
 .prow .row input{flex:1}.prow button{width:44px;padding:0;flex:none}
 .pays{display:grid;gap:8px;margin:8px 0}
 .pays div{display:grid;gap:4px}.pays button{width:100%;overflow-wrap:anywhere}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.chips button{font-size:14px;padding:0 2px}
+.fbar{display:flex;gap:6px;margin-bottom:12px}.fbar .chips{flex:1;margin:0}
+#fSeas,#aSeas{grid-template-columns:repeat(4,minmax(0,1fr))}
+#fBtn{position:relative;width:48px;padding:0;display:grid;place-items:center;flex:none}
+#fNum{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#c4232f;border:1.500px solid #fff;font-size:14px;line-height:19px}
+#fBox{margin:0 0 12px}
+.card .tags{font-size:14px;line-height:1.25;margin-top:-4px}
 #getHelp{white-space:pre-line;margin-top:12px}
 #tgBox{padding:24px 16px;gap:12px}
 #tgNum{font-size:52px;line-height:1;font-weight:800}
@@ -188,6 +196,8 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
     <div class="ads-frame"><div class="ads" id="ads" tabindex="0" data-al="ad"></div></div>
     <div class="dots" id="dots"></div>
     <hr>
+    <div class="fbar" id="fbar" hidden><button id="fBtn" data-al="filter" aria-expanded="false" aria-controls="fBox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7l16 .01M7 12l10 .01M10 17l4 .01"/></svg><b id="fNum" hidden></b></button><div class="chips" id="fSeas"></div></div>
+    <div class="box" id="fBox" hidden><h2 data-t="scent"></h2><div class="chips" id="fScent"></div><button class="wide" id="fClear" data-t="clear"></button></div>
     <div class="cols" id="cols"></div>
     <p id="none" class="box empty" hidden></p>
   </section>
@@ -266,6 +276,8 @@ input::file-selector-button{font:inherit;color:#fff;background:var(--on);border:
         <label for="aN0" data-t="nLat"></label><input id="aN0" maxlength="60">
         <label for="aN1" data-t="nKir"></label><input id="aN1" maxlength="60">
         <label for="aN2" data-t="nRu"></label><input id="aN2" maxlength="60">
+        <h2 class="gap" data-t="scent"></h2><div class="chips" id="aScent"></div>
+        <h2 class="gap" data-t="season"></h2><small data-t="seasonHint"></small><div class="chips" id="aSeas"></div>
         <label for="aFile" data-t="photo"></label>
         <div class="img" id="aPic"></div>
         <input id="aFile" type="file" accept="image/*">
@@ -379,6 +391,9 @@ const T = {
   tapNum: ['Telegramni oching, «Start»ni bosing va shu sonni tanlang:', 'Telegram’ни очинг, «Start»ни босинг ва шу сонни танланг:', 'Откройте Telegram, нажмите «Start» и выберите число:'],
   openTg: ['Telegramni ochish', 'Telegram’ни очиш', 'Открыть Telegram'], waiting: ['Tasdiqlashingiz kutilmoqda…', 'Тасдиқлашингиз кутилмоқда…', 'Ждём подтверждения…'],
   loginOld: ['Kirish amalga oshmadi. Qaytadan bosing', 'Кириш амалга ошмади. Қайтадан босинг', 'Войти не удалось. Нажмите ещё раз'], welcome: ['Xush kelibsiz!', 'Хуш келибсиз!', 'Добро пожаловать!'],
+  filter: ['Filtr', 'Филтр', 'Фильтр'], scent: ['Hidi', 'Ҳиди', 'Аромат'], season: ['Fasli', 'Фасли', 'Сезон'], seasonHint: ['Mos fasllarning hammasini belgilang', 'Мос фаслларнинг ҳаммасини белгиланг', 'Отметьте все подходящие сезоны'], clear: ['Filtrni tozalash', 'Филтрни тозалаш', 'Сбросить фильтр'],
+  otkir: ['O‘tkir', 'Ўткир', 'Резкий'], shirin: ['Shirin', 'Ширин', 'Сладкий'], yengil: ['Yengil', 'Енгил', 'Лёгкий'], gulli: ['Gulli', 'Гулли', 'Цветочный'], mevali: ['Mevali', 'Мевали', 'Фруктовый'], yogoch: ['Yog‘ochli', 'Ёғочли', 'Древесный'],
+  bahor: ['Bahor', 'Баҳор', 'Весна'], yoz: ['Yoz', 'Ёз', 'Лето'], kuz: ['Kuz', 'Куз', 'Осень'], qish: ['Qish', 'Қиш', 'Зима'],
   addrS: ['Manzil', 'Манзил', 'Адрес'], adminS: ['Admin', 'Админ', 'Админ'],
   perfumes: ['Atirlar', 'Атирлар', 'Ароматы'], payT: ['To‘lov usuli', 'Тўлов усули', 'Оплата'], shopS: ['Do‘kon', 'Дўкон', 'Магазин'], noOff: ['Chegirmasiz', 'Чегирмасиз', 'Без скидки'],
   payHint: ['Mijoz pulni qayerga o‘tkazishini shu yerga yozing', 'Мижоз пулни қаерга ўтказишини шу ерга ёзинг', 'Укажите, куда клиент переводит деньги'],
@@ -460,6 +475,17 @@ let toastT;
 const toast = x => { $('toast').textContent = x; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3500); };
 
 // KATALOG
+const SCENT = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch'], SEASON = ['bahor', 'yoz', 'kuz', 'qish'];
+const chips = (box, keys, on) => $(box).innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k) ? 'on' : ''}">${t(k)}</button>`).join('');
+const toggle = (e, on) => { const b = e.target.closest('[data-k]'); if (!b) return false; const k = b.dataset.k, x = !on.has(k); x ? on.add(k) : on.delete(k); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); return true; };
+const want = new Set();
+// Bir guruhdan bittasi mos kelsa yetadi (Kuz yoki Qish), ikki guruh birga mos kelishi kerak (Shirin va Qish)
+const fits = it => [SCENT, SEASON].every(g => { const w = g.filter(k => want.has(k)); return !w.length || w.some(k => it.tags.includes(k)); });
+const drawFilter = () => { chips('fSeas', SEASON, want); chips('fScent', SCENT, want); countFilter(); };
+const countFilter = () => { const n = SCENT.filter(k => want.has(k)).length; $('fNum').hidden = !n; $('fNum').textContent = n; $('fClear').hidden = !want.size; $('fbar').hidden = !items.length; };
+$('fSeas').onclick = $('fScent').onclick = e => { if (toggle(e, want)) { countFilter(); drawCards(); } };
+$('fClear').onclick = () => { want.clear(); drawFilter(); drawCards(); };
+$('fBtn').onclick = () => { const o = $('fBox').hidden; $('fBox').hidden = !o; $('fBtn').setAttribute('aria-expanded', o); };
 const priceHtml = it => {
   const p = it.vol[it.pick];
   return live(it)
@@ -469,17 +495,18 @@ const priceHtml = it => {
 const volHtml = (it, on) => Object.keys(it.vol).map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}">${ml(v)}</button>`).join('');
 const cardHtml = it => `<article class="card" data-i="${it.id}">
   <div class="img" style="aspect-ratio:${it.ratio}">${pic(it.img, it.name[L])}</div>
-  <h2>${esc(it.name[L])}</h2>
+  <h2>${esc(it.name[L])}</h2>${it.tags.length ? `
+  <p class="tags">${it.tags.map(k => t(k)).join(' · ')}</p>` : ''}
   <div class="vol">${volHtml(it, it.pick)}</div>
   <div class="price">${priceHtml(it)}</div>
   <button class="main" data-buy>${t('buy')}</button></article>`;
 const drawCards = () => {
   const q = norm($('q').value.trim()), html = ['', ''], h = [0, 0];
   items.forEach(it => {
-    if (!it.name.some(n => norm(n).includes(q))) return;
+    if (!fits(it) || !it.name.some(n => norm(n).includes(q))) return;
     const c = h[1] < h[0] ? 1 : 0, [w, x] = it.ratio.split('/');
     html[c] += cardHtml(it);
-    h[c] += x / w * 150 + (live(it) ? 255 : 208); // taxminiy balandlik: qisqa ustunga qo'yiladi
+    h[c] += x / w * 150 + (live(it) ? 255 : 208) + Math.ceil(it.tags.length / 3) * 20; // taxminiy balandlik: qisqa ustunga qo'yiladi
   });
   $('cols').innerHTML = html.map(x => `<div>${x}</div>`).join('');
   $('none').hidden = !!html[0];
@@ -663,7 +690,7 @@ $('skins').onclick = e => { const s = e.target.dataset.s; if (s) { skin(s); save
 let aData = { orders: [], promos: [] }, aImg = null;
 const num = x => /^\d+$/.test(x.trim()) ? +x : 0;
 const adm = (what, body) => api('admin/' + what, body);
-let aId = 0, page = 'admin';
+let aTags = new Set(), aId = 0, page = 'admin';
 const aIt = () => items.find(i => i.id === aId);
 const drawAOrders = () => { const n = aData.orders.filter(o => !o.off && o.step < 0).length; $('aNew').hidden = !n; $('aNew').textContent = n; $('aOrders').innerHTML = aData.orders.map(o => `<div class="aord">${orderInfo(o)}
   <p class="s">${esc(o.who)}${o.uname ? ` · <a href="https://t.me/${esc(o.uname)}" target="_blank" rel="noopener">@${esc(o.uname)}</a>` : ''}${o.promo ? ' · ' + esc(o.promo) : ''}</p>
@@ -679,6 +706,7 @@ const drawAPic = () => $('aPic').innerHTML = pic(aImg, t('photo'));
 const drawItem = () => {
   const it = aIt();
   [0, 1, 2].forEach(i => $('aN' + i).value = it ? i && it.name[i] === it.name[0] ? '' : it.name[i] : '');
+  aTags = new Set(it?.tags); chips('aScent', SCENT, aTags); chips('aSeas', SEASON, aTags);
   aImg = it?.img ?? null; $('aFile').value = ''; drawAPic();
   $('aRatio').value = it?.ratio || '1/1'; $('aPic').style.aspectRatio = $('aRatio').value;
   $('aRows').innerHTML = it ? Object.entries(it.vol).map(([v, p]) => rowHtml(v, p)).join('') : [3, 6, 12].map(v => rowHtml(v, '')).join('');
@@ -717,6 +745,7 @@ $('aOrders').onclick = e => {
 };
 $('aRatio').onchange = () => $('aPic').style.aspectRatio = $('aRatio').value;
 $('aRows').onclick = e => { if (e.target.matches('button')) e.target.closest('.vrow').remove(); };
+$('aScent').onclick = $('aSeas').onclick = e => toggle(e, aTags);
 $('aMore').onclick = () => { $('aRows').insertAdjacentHTML('beforeend', rowHtml('', '')); $('aRows').lastElementChild.querySelector('input').focus(); };
 // Rasm telefonda kichraytirilib yuboriladi
 const upload = async (file, max) => {
@@ -730,14 +759,14 @@ const upload = async (file, max) => {
   return (await api('admin/rasm', blob, true)).id;
 };
 $('aFile').onchange = () => { const f = $('aFile').files[0]; if (f) busy($('aSave'), async () => { aImg = await upload(f, 900); drawAPic(); }); };
-const changed = d => { d.items.forEach(i => i.pick = Object.keys(i.vol)[0]); items = d.items; if (sel) sel.it = items.find(i => i.id === sel.it.id); if (!sel?.it) sel = null; drawCards(); drawOrder(); };
+const changed = d => { d.items.forEach(i => i.pick = Object.keys(i.vol)[0]); items = d.items; if (sel) sel.it = items.find(i => i.id === sel.it.id); if (!sel?.it) sel = null; countFilter(); drawCards(); drawOrder(); };
 $('aForm').onsubmit = e => {
   e.preventDefault();
   busy($('aSave'), async () => {
     const vol = [...$('aRows').children].map(r => [...r.querySelectorAll('input')].map(i => i.value)).filter(([v, p]) => v.trim() && p.trim() || p.trim()).map(r => r.map(num));
     const pct = $('aPct').value.trim();
     if (pct && !num(pct)) throw { err: 'aPct' };
-    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, img: aImg, vol, pct: num(pct), till: dayEnd($('aTill').value) });
+    const d = await adm('atir', { id: aId || undefined, name: [0, 1, 2].map(i => $('aN' + i).value), ratio: $('aRatio').value, img: aImg, tags: [...aTags], vol, pct: num(pct), till: dayEnd($('aTill').value) });
     changed(d); go('admin-atirlar'); toast(t('saved'));
   });
 };
@@ -761,7 +790,7 @@ const drawAll = () => {
   document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
   document.querySelectorAll('[data-al]').forEach(e => e.setAttribute('aria-label', t(e.dataset.al)));
   mark('langs', b => +b.dataset.l === L);
-  drawAds(); drawCards(); drawOrder(); drawUser(); drawGet(); drawOrders(); if (admin) drawAdmin();
+  drawAds(); drawFilter(); drawCards(); drawOrder(); drawUser(); drawGet(); drawOrders(); if (admin) drawAdmin();
 };
 $('langs').onclick = e => { const l = e.target.dataset.l; if (l) { L = +l; save('up-til', l); drawAll(); } };
 

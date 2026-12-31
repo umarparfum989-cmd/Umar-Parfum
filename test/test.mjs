@@ -68,9 +68,10 @@ try {
   assert.equal((await a('admin/rasm', Buffer.from('<svg/>'))).err, 'img');
   const img = (await a('admin/rasm', png)).id;
   const r = await fetch(O + '/rasm/' + img); assert.equal(r.headers.get('content-type'), 'image/png'); assert.equal((await r.arrayBuffer()).byteLength, png.length);
-  const till = Date.now() + 864e5, base = { name: ['Ud', '', 'Уд'], ratio: '1/1', img, vol: [[3, 250], [12, 800]], pct: 20, till };
+  const till = Date.now() + 864e5, base = { name: ['Ud', '', 'Уд'], ratio: '1/1', img, tags: ['qish', 'shirin', 'yoq', 'qish'], vol: [[3, 250], [12, 800]], pct: 20, till };
   assert.equal((await a('admin/atir', { ...base, vol: [] })).err, 'aLast'); assert.equal((await a('admin/atir', { ...base, vol: [[3, 1], [3, 2]] })).err, 'aHas'); assert.equal((await a('admin/atir', { ...base, vol: [[3, -5]] })).err, 'aNum2');
   const id = (await a('admin/atir', base)).id;
+  assert.deepEqual((await g('boshlash')).items[0].tags, ['shirin', 'qish']); // notanish belgi olinmaydi
   // promokod
   await a('admin/promo', { code: 'bahor10', pct: 10, till }); await a('admin/promo', { code: 'ESKI', pct: 50, till: Date.now() - 1 });
   assert.equal((await g('promo', { code: 'Bahor10' })).pct, 10); assert.equal((await g('promo', { code: 'ESKI' })).err, 'pOld'); assert.equal((await g('promo', { code: "' OR 1=1" })).err, 'pBad');

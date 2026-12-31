@@ -19,6 +19,7 @@ export default {
 
 const MIN = 6e4, DAY = 864e5;
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 0/O va 1/I yo'q
+const TAGS = ['otkir', 'shirin', 'yengil', 'gulli', 'mevali', 'yogoch', 'bahor', 'yoz', 'kuz', 'qish']; // hidi va fasli
 const RATIOS = ['1/1', '4/3', '3/4'];
 
 class Err extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
@@ -65,6 +66,8 @@ export class Dokon extends DurableObject {
       CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, item INTEGER NOT NULL, name TEXT NOT NULL, img TEXT, ml INTEGER NOT NULL, qty INTEGER NOT NULL,
         base INTEGER NOT NULL, one INTEGER NOT NULL, sum INTEGER NOT NULL, promo TEXT, step INTEGER NOT NULL DEFAULT -1, off INTEGER NOT NULL DEFAULT 0, code TEXT UNIQUE, t INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid);`);
+    // Ishlab turgan bazaga keyin qo'shilgan ustun
+    if (!this.all('PRAGMA table_info(items)').some(c => c.name === 'tags')) this.all("ALTER TABLE items ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
   }
   all(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray(); }
   one(q, ...a) { return this.all(q, ...a)[0]; }
@@ -134,7 +137,7 @@ export class Dokon extends DurableObject {
   items() {
     const vols = {};
     for (const v of this.all('SELECT * FROM vols ORDER BY ml')) (vols[v.item] ||= {})[v.ml] = v.price;
-    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), ratio: i.ratio, img: i.img, vol: vols[i.id] || {}, off: i.pct ? { pct: i.pct, to: i.till } : null }));
+    return this.all('SELECT * FROM items WHERE gone=0 ORDER BY id DESC').map(i => ({ id: i.id, name: JSON.parse(i.name), ratio: i.ratio, img: i.img, vol: vols[i.id] || {}, tags: JSON.parse(i.tags), off: i.pct ? { pct: i.pct, to: i.till } : null }));
   }
   start(me) {
     return {
@@ -212,10 +215,11 @@ export class Dokon extends DurableObject {
         for (const v of vol) { if (!Array.isArray(v)) bad('bad'); int(v[0], 1, 999, 'aNum2'); int(v[1], 1, 999999, 'aNum2'); }
         if (new Set(vol.map(v => v[0])).size !== vol.length) bad('aHas');
         const pct = b.pct ? int(b.pct, 1, 99, 'aPct') : null, till = pct ? int(b.till, 1, 1e14, 'aPct') : null;
+        const tags = JSON.stringify(TAGS.filter(x => Array.isArray(b.tags) && b.tags.includes(x)));
         const id = this.ctx.storage.transactionSync(() => {
           let id = b.id;
-          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, int(id, 1, 1e9))) bad('gone', 409); }
-          else id = this.one('INSERT INTO items(name,ratio,img,pct,till) VALUES(?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till).id;
+          if (id) { if (!this.one('UPDATE items SET name=?,ratio=?,img=?,pct=?,till=?,tags=? WHERE id=? AND gone=0 RETURNING id', name, b.ratio, ph, pct, till, tags, int(id, 1, 1e9))) bad('gone', 409); }
+          else id = this.one('INSERT INTO items(name,ratio,img,pct,till,tags) VALUES(?,?,?,?,?,?) RETURNING id', name, b.ratio, ph, pct, till, tags).id;
           this.all('DELETE FROM vols WHERE item=?', id);
           for (const [ml, price] of vol) this.all('INSERT INTO vols VALUES(?,?,?)', id, ml, price);
           return id;
