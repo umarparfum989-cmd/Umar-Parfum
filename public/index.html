@@ -183,6 +183,16 @@ summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weig
 .vhead{font-size:14px;line-height:1.2;margin-top:8px;align-items:flex-end}.vhead span{flex:1}.vhead i{width:44px;flex:none}.vrow input{flex:1;padding:0 8px;text-align:center}.vrow button{flex:none}
 .kind i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:var(--btn)}.kind .ic{width:20px;height:20px}
 h2.kind{font-size:17px}
+/* Sepiladigan: mayda tomchilar. Surkaladigan: oqib tushgan moy va sekin to'lqin. Faqat transform qimirlaydi, telefon qizimaydi */
+.vol.sep button,.vol.sur button,.chips [data-k=sep],.chips [data-k=sur]{position:relative;isolation:isolate;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.vol.sep button::before,.vol.sur button::before,.vol.sur button::after,.chips [data-k=sep]::before,.chips [data-k=sur]::before,.chips [data-k=sur]::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.vol.sep button::before,.chips [data-k=sep]::before{inset:-40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='%23fff'%3E%3Ccircle cx='18' cy='22' r='0.5' opacity='0.75'/%3E%3Ccircle cx='35' cy='19' r='1.2' opacity='0.6'/%3E%3Ccircle cx='9' cy='20' r='0.5' opacity='0.5'/%3E%3Ccircle cx='25' cy='31' r='0.7' opacity='0.6'/%3E%3Ccircle cx='5' cy='13' r='0.5' opacity='0.75'/%3E%3Ccircle cx='5' cy='31' r='0.5' opacity='0.75'/%3E%3Ccircle cx='27' cy='4' r='0.5' opacity='0.75'/%3E%3Ccircle cx='37' cy='37' r='1.2' opacity='0.4'/%3E%3Ccircle cx='8' cy='3' r='1.2' opacity='0.75'/%3E%3Ccircle cx='18' cy='32' r='0.9' opacity='0.4'/%3E%3Ccircle cx='18' cy='12' r='1.2' opacity='0.4'/%3E%3Ccircle cx='32' cy='27' r='0.5' opacity='0.4'/%3E%3Ccircle cx='30' cy='12' r='0.5' opacity='0.6'/%3E%3Ccircle cx='11' cy='9' r='0.9' opacity='0.6'/%3E%3Ccircle cx='29' cy='36' r='0.9' opacity='0.75'/%3E%3Ccircle cx='11' cy='27' r='0.9' opacity='0.75'/%3E%3Ccircle cx='18' cy='4' r='1.2' opacity='0.4'/%3E%3Ccircle cx='27' cy='23' r='1.2' opacity='0.4'/%3E%3Ccircle cx='3' cy='25' r='0.7' opacity='0.4'/%3E%3Ccircle cx='13' cy='38' r='0.9' opacity='0.4'/%3E%3C/svg%3E");animation:mist 9s linear infinite}
+.vol.sur button,.chips [data-k=sur]{--fill:linear-gradient(#6d3e08,#4c2a04)}
+.vol.sur .on,.chips [data-k=sur].on{--fill:linear-gradient(#8a5109,#6d3e08)}
+.vol.sur button::before,.chips [data-k=sur]::before{left:-64px;right:-64px;bottom:0;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='30'%3E%3Cpath d='M0 6C11 6 21 1 32 1S53 6 64 6V30H0z' fill='%23a3620e' opacity='.8'/%3E%3C/svg%3E") 0 0/64px 30px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='30'%3E%3Cpath d='M0 6C11 6 21 1 32 1S53 6 64 6V30H0z' fill='%2393560b' opacity='1'/%3E%3C/svg%3E") 30px 5px/64px 30px repeat-x;animation:oil 5s linear infinite}
+.vol.sur button::after,.chips [data-k=sur]::after{inset:0 0 auto;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='17'%3E%3Cpath d='M0 0H88V4C84 4 83 5 82 7S79 9 78 7 75 4 71 4 64 5 63 9 61 15 58 15 54 13 53 9 50 4 45 4 38 4 37 6 34 8 32 6 28 4 24 4 19 5 18 9 16 12 14 12 11 11 10 8 5 4 0 4z' fill='%23e0a030'/%3E%3Cpath d='M57 5v6M14 4v5' stroke='%23ffe9a8' stroke-width='1.300' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") 50% 0/88px 17px repeat-x}
+.kind i[data-k=sur],.kind.sur i{background:linear-gradient(#8a5109,#4c2a04)}
+@keyframes mist{to{transform:translate(40px,-40px)}}@keyframes oil{to{transform:translateX(64px)}}
 #getHelp{white-space:pre-line;margin-top:12px}
 #tgBox{padding:24px 16px;gap:12px}
 #tgNum{font-size:52px;line-height:1;font-weight:800}
@@ -592,7 +602,7 @@ const priceHtml = it => {
     : `<b>${som(p)}</b>`) + leftHtml(it.left[it.pick]);
 };
 const leftHtml = n => n == null ? '' : n ? `<span class="left">${t('left', n)}</span>` : `<span class="left out">${t('sold')}</span>`;
-const volHtml = (it, on) => KIND.map(k => [k, Object.keys(it.vol).filter(v => kindOf(v) === k)]).filter(([, a]) => a.length).map(([k, a]) => `<p class="kind"><i>${kic(k)}</i>${t(k)}</p><div class="vol">${a.map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}"${it.left[v] === 0 ? ' disabled' : ''}>${ml(mlOf(v))}</button>`).join('')}</div>`).join('');
+const volHtml = (it, on) => KIND.map(k => [k, Object.keys(it.vol).filter(v => kindOf(v) === k)]).filter(([, a]) => a.length).map(([k, a]) => `<p class="kind ${k}"><i>${kic(k)}</i>${t(k)}</p><div class="vol ${k}">${a.map(v => `<button data-v="${v}" aria-pressed="${v === on}" class="${v === on ? 'on' : ''}"${it.left[v] === 0 ? ' disabled' : ''}>${ml(mlOf(v))}</button>`).join('')}</div>`).join('');
 const cardHtml = it => `<article class="card" data-i="${it.id}">
   <div class="img" style="aspect-ratio:${it.ratio}">${gal(it)}</div>
   <h2>${esc(it.name[L])}</h2>${it.tags.length ? `
